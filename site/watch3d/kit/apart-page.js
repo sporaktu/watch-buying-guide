@@ -1,12 +1,13 @@
 // The page's side of a watch taken apart (kit/apart.js): where the camera stands for each way of showing the parts, the slider that takes the
 // watch apart and puts it together, the surface the parts lie on, and their names. Brought by kit/stage.js, setParts(), when one is asked for.
 //
-// openParts(stage) returns what the stage keeps while the parts are shown: { way, still, reach, farthest, views, report, set(way, instant),
+// openParts(stage) returns what the stage keeps while the parts are shown: { way, still, reach, farthest, views, report, lid, set(way, instant),
 // take(amount, instant), placed(name), step(dt), drawn(), box(), dispose() }.
 import * as THREE from '../vendor/three.module.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = (t) => t * t * (3 - 2 * t);
 const FOV = 26, TAN = Math.tan(FOV * Math.PI / 360);
+const LIFTED = 0.05;                     // how far apart the watch is once its crystal does nothing to the light on the dial any more
 const OPENING = 4.6;                     // s, the watch coming apart by itself when it is first shown so, and then its movement
 const SLANT = [[0.58, 0.66, 0.4], [0.85, 0.42, -0.5]];      // where the camera stands for the one and for the other: on the dial's side, then on the bridges'
 const TAP = 5, TAP_MS = 600;             // a tap is this still (px) and this short; anything more turns the watch
@@ -201,6 +202,7 @@ export async function openParts(S) {
   // ------------------------------------------------------------------------------------- what the stage calls
   const report = () => ({ way: page.way, amount: +state.amount.toFixed(3), named: parts.named ? full(parts.named.item) : null, parts: parts.items.length, pieces: parts.pieces.length, names: listed });
   Object.defineProperty(page, 'report', { get: report, enumerable: true });      // not in the list below: Object.assign would read it once and keep that
+  Object.defineProperty(page, 'lid', { get: () => (page.way === 'exploded' ? 1 - clamp(state.amount / LIFTED) : 0) });      // how far the crystal is still over the dial, for what it does to the light there (kit/dome.js)
   Object.assign(page, {
     /** Another way of showing them. */
     set(way, instant) {

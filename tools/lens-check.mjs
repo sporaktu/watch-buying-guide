@@ -9,7 +9,9 @@
 //   6. on a running clock, where the table is made in slices after the picture, it comes in by itself and is the same,
 //   7. a date magnifier on a flat glass throws light of its own: a bright patch and a dark edge near where the light comes down through it, the rest of the dial as it is under plain
 //      glass, and never more light than fell on the lens,
-//   8. the watches that write shader text of their own, and those whose crystal is not round, take it without an error.
+//   8. the watches that write shader text of their own, and those whose crystal is not round, take it without an error,
+//   9. in the watch-only view the stage's own lamp has it under a dome, in the jewel box and in the real room, and nowhere else: not under a flat glass, with or without a magnifier,
+//      not in the classic light and not at night.
 //
 //   node tools/lens-check.mjs http://127.0.0.1:8000/ [watch ids… | all]      SHOTS=/some/folder: a picture of every watch in the sun
 // With watch ids (or all of them) only those are opened in the sun, each is listed with what its crystal does, and none may let out more light than it takes in.
@@ -26,16 +28,16 @@ await lib.run(async () => {
     const reasons = [], ev = (x) => page.evaluate(x); let checked = 0; await standIn(page, base);
     const holds = (what, ok, saw = '') => { checked++; if (!ok) { reasons.push(what); console.log('FAIL', what, saw === '' ? '' : JSON.stringify(saw)); } };
     const faults = () => page.messages.filter((m) => /error|exception/i.test(m.kind) || /shader|WebGL.*(INVALID|error)|not valid/i.test(m.text)).filter((m) => !/favicon|GPU stall/.test(m.text)).map((m) => m.text.slice(0, 300));
-    const open = async (watch, running = false) => {
+    const open = async (watch, { light = '', running = false } = {}) => {
       await page.goto(`${base}blank`);
       const said = await ev(`(async () => {
         for (const k of Object.keys(localStorage)) localStorage.removeItem(k);
         document.head.innerHTML = '<style>html,body{margin:0;height:100%;background:#e9e6e0;overflow:hidden}#s{position:fixed;inset:0}#s canvas{width:100%!important;height:100%!important;display:block}#s>:not(canvas){display:none!important}</style>'; document.body.innerHTML = '<div id="s"></div>';
         const T = await import('/watch3d/vendor/three.module.js'), add = T.Object3D.prototype.add;      // the stage hands out no scene: it is the one a lamp is put in
-        T.Object3D.prototype.add = function (...all) { if (this.isScene && all.some((o) => o && o.isDirectionalLight)) window.SCENE = this; return add.apply(this, all); };
+        T.Object3D.prototype.add = function (...all) { if (this.isScene && all.some((o) => o && o.isDirectionalLight)) { window.SCENE = this; this.onBeforeRender = (r, s, c) => { window.CAMERA = c; }; } return add.apply(this, all); };
         const { mount } = await import('/watch3d/kit/stage.js');
         window.long = () => { const all = new Set(); SCENE.traverse((o) => [].concat(o.material || []).forEach((m) => { if (m.defines && 'DOME_LENS' in m.defines) all.add(m); })); return all; };
-        try { window.H = await mount(document.getElementById('s'), { watch: ${JSON.stringify(watch)}, ${running ? '' : "time: '10:08:30', date: '2026-12-30', "}wristLook: { seed: 'usual' } }); await H.setWrist(true); await H.setWristLook({ scene: 'studio' }); return ''; } catch (e) { return String(e && e.stack || e); }
+        try { window.H = await mount(document.getElementById('s'), { watch: ${JSON.stringify(watch)}, ${running ? '' : "time: '10:08:30', date: '2026-12-30', "}wristLook: { seed: 'usual' }${light && `, light: '${light}'`} }); ${light ? '' : `await H.setWrist(true); await H.setWristLook({ scene: 'studio' });`} return ''; } catch (e) { return String(e && e.stack || e); }
       })()`);
       if (said) throw new Error(`${watch} did not open: ${said}`);
       await page.frames(4, 60);
@@ -80,8 +82,34 @@ await lib.run(async () => {
       return [20, 30, 45, 65].map((high) => { const { n, data } = K.trace(c, high, 0.5), w = 2 * K.WIDE * c.R / n, wall = c.round ? 2 * c.R * Math.max(0, c.edge - c.bezel) / Math.tan(high * Math.PI / 180) : 0; let sum = 0; for (const v of data) sum += v; if (c.lens) return null; return +(sum * w * w / (area + wall)).toFixed(3); }).filter((v) => v !== null);
     })()`);
     const apart = (a, b) => { let any = 0, darker = 0, most = 0; const { px: p, channels: c } = a, q = b.px; for (let i = 0; i < p.length; i += c) { const d = p[i] + p[i + 1] + p[i + 2] - q[i] - q[i + 1] - q[i + 2]; if (d) any++; most = Math.max(most, Math.abs(d)); if (d < -60) darker++; } return { any, most, darker }; };
+    /** A picture that two freshly drawn frames agree on: a single one can have lost a part (watch3d-browser.mjs), and two pictures are laid over each other here. The stage draws again only when something moved. */
+    const steady = async (name) => { const shot = await lib.steadyShot(page, async () => { await look({ bright: 5 }); await look({ bright: 'usual' }); }, { alike: 2, label: name || 'picture' }); if (SHOTS && name) writeFileSync(`${SHOTS}/${name}.png`, shot); return lib.readPng(shot); };
     /** The same picture with the lens taken out of the shaders. */
-    const without = async () => { await ev(`(() => { for (const m of long()) { m.defines = { ...m.defines }; delete m.defines.DOME_LENS; m.needsUpdate = true; } })()`); await look({ bright: 5 }); await look({ bright: 'usual' }); return picture(); };      // the stage draws again only when something moved
+    const without = async () => { await ev(`(() => { for (const m of long()) { m.defines = { ...m.defines }; delete m.defines.DOME_LENS; m.needsUpdate = true; } })()`); return steady(); };
+
+    /** What lies under the glass by the middles of its faces, and does not have the lens: names. */
+    const missed = () => ev(`(async () => {
+      const K = await import('/watch3d/kit/dome.js'), T = await import('/watch3d/vendor/three.module.js'); let g = null; SCENE.traverse((o) => { if (!g && o.isGroup && /^(case|dial|head)/.test(o.name)) g = o; }); while (g && g.parent && !g.parent.isScene) g = g.parent;
+      const c = g && K.read(g), has = long(), out = new Set(); if (!c) return []; g.updateMatrixWorld(true); const inv = new T.Matrix4().copy(g.matrixWorld).invert(), m4 = new T.Matrix4(), v = new T.Vector3(), w = new T.Vector3();
+      const clear = (o) => { const m = [].concat(o.material || [])[0]; let named = false; for (let n = o; n && n !== g; n = n.parent) named ||= /crystal|glass|lens/i.test(n.name); return named && !!m && (m.transparent || m.transmission > 0); };      // the glass itself
+      g.traverse((o) => {
+        if (!o.isMesh || !o.geometry.attributes.position || clear(o)) return; const all = [].concat(o.material || []).filter((m) => m.isMeshStandardMaterial); if (!all.length || all.every((m) => has.has(m))) return;
+        const p = o.geometry.attributes.position, ix = o.geometry.index, n = ix ? ix.count : p.count; m4.multiplyMatrices(inv, o.matrixWorld);
+        for (let i = 0; i + 2 < n; i += 3) { v.set(0, 0, 0); for (let k = 0; k < 3; k++) v.add(w.fromBufferAttribute(p, ix ? ix.getX(i + k) : i + k)); v.divideScalar(3).applyMatrix4(m4); if (v.z > c.dial - 0.5 && v.z < c.high && Math.hypot(v.x, v.y) < c.W && (c.round || c.low(v.x, v.y) > -100)) { out.add(o.name || 'a part without a name'); break; } }
+      });
+      return [...out];
+    })()`);
+    /** Of the points of the picture that the lens changes, how many show nothing under the glass: seen through none of it, at any height between the dial and its top. */
+    const beside = async (a, b) => {
+      const spots = [], { px: p, channels: c, width } = a; for (let i = 0, k = 0; i < p.length; i += c, k++) if (k % 3 === 0 && Math.abs(p[i] - b.px[i]) + Math.abs(p[i + 1] - b.px[i + 1]) + Math.abs(p[i + 2] - b.px[i + 2]) > 12) spots.push(k % width, Math.floor(k / width));
+      return ev(`(async () => {
+        const K = await import('/watch3d/kit/dome.js'), T = await import('/watch3d/vendor/three.module.js'); let g = null; SCENE.traverse((o) => { if (!g && o.isGroup && /^(case|dial|head)/.test(o.name)) g = o; }); while (g && g.parent && !g.parent.isScene) g = g.parent;
+        const c = K.read(g), spots = ${JSON.stringify(spots)}, inv = new T.Matrix4().copy(g.matrixWorld).invert(), eye = new T.Vector3().setFromMatrixPosition(CAMERA.matrixWorld).applyMatrix4(inv), v = new T.Vector3(); let out = 0;
+        const under = (x, y) => [[0, 0], [0.35, 0], [-0.35, 0], [0, 0.35], [0, -0.35]].some(([a, b]) => (c.round ? Math.hypot(x + a, y + b) < c.W : c.low(x + a, y + b) > -100));
+        for (let i = 0; i < spots.length; i += 2) { v.set((spots[i] + 0.5) / innerWidth * 2 - 1, 1 - (spots[i + 1] + 0.5) / innerHeight * 2, 0.5).unproject(CAMERA).applyMatrix4(inv).sub(eye); let any = false; for (let k = 0; k <= 8 && !any; k++) { const t = (c.dial + (c.high - c.dial) * k / 8 - eye.z) / v.z; any = under(eye.x + v.x * t, eye.y + v.y * t); } if (!any) out++; }
+        return { changed: spots.length / 2, out };
+      })()`);
+    };
 
     if (ids.length) {
       for (const id of ids) {
@@ -89,6 +117,8 @@ await lib.run(async () => {
         holds(`${id}: no error`, faults().length === before, faults().slice(before)); holds(`${id}: the shaders have it only under a dome or a magnifier`, (long > 0) === !!dome, { long, dome });
         const named = await ev(`(() => { let any = false; SCENE.traverse((o) => { if (o.isMesh && /cyclops|lens/i.test(o.name) && !/shade|magnified/i.test(o.name)) any = true; }); return any; })()`); holds(`${id}: its magnifier is known`, named === !!(dome && dome.magnifier), { named, dome });
         const share = dome ? await given() : null; if (share) holds(`${id}: no more light comes out of the crystal than goes in`, share.every((v) => v < 1.04), share);
+        const left = dome ? await missed() : []; holds(`${id}: all that lies under the glass has it`, left.length === 0, left);
+        if (dome && !dome.round) { const b = await beside(await steady(), await without()); holds(`${id}: changes nothing beside the glass`, b.changed > 300 && b.out < 0.02 * b.changed, b); }
         const edge = dome && dome.round && !dome.flat ? round(id, await circles(), dome.drop) : [];
         console.log(`${id}: ${dome && dome.flat ? `flat, with a magnifier${dome.lamps[0] ? `, which leaves ${dome.lamps[0].least} to ${dome.lamps[0].most}` : ''}` : dome ? `falls ${dome.drop.toFixed(2)} mm${dome.round ? '' : ', not round'}, sun ${dome.lamps[0] ? `${dome.lamps[0].high} degrees over the dial, leaves ${dome.lamps[0].least} to ${dome.lamps[0].most}` : 'too low for the dial'}` : 'flat'}${edge.length ? `; its edge a circle of ${edge.map((e) => `${e.R} (off ${e.off}) at ${e.high}`).join(', ')} degrees` : ''}`);
       }
@@ -100,7 +130,7 @@ await lib.run(async () => {
       const sun = await look({ lit: 'sun', sun: null }), [a, ...rest] = sun.dome ? sun.dome.lamps : [];
       holds(`${DOMED}, sun: one pattern, part shade and part full light`, !!a && rest.every((x) => !x) && a.least < 0.35 && a.most > 0.9 && a.most < 3 && sun.long > 3, sun);
       const edge = round(DOMED, await circles(), sun.dome ? sun.dome.drop : 0); holds(`${DOMED}: that circle is seen from a low sun to a high one, and slides back as it rises`, edge.length === 4 && edge.every((e, i) => !i || e.pushed < edge[i - 1].pushed), edge); console.log(`${DOMED}: ${edge.map((e) => `at ${e.high} degrees a circle of ${e.R} mm, pushed ${e.pushed}, off by ${e.off}`).join('; ')}`);
-      const lit = await picture(`${DOMED}-sun`), bare = await without(), d = apart(lit, bare); holds(`${DOMED}, sun: seen in the picture as shade on the dial`, d.darker > 3000, d);
+      const lit = await steady(`${DOMED}-sun`), bare = await without(), d = apart(lit, bare); holds(`${DOMED}, sun: seen in the picture as shade on the dial`, d.darker > 3000, d);
       await look({ lit: 'overcast' }); const turned = await look({ lit: 'sun', sun: '52,20' }), b = turned.dome && turned.dome.lamps[0];
       holds(`${DOMED}: turns and rises with the sun`, !!a && !!b && Math.abs(a.way - b.way) > 25 && b.high > a.high + 5 && b.least > a.least, { a, b });
       const tally = {};
@@ -114,7 +144,7 @@ await lib.run(async () => {
       await look({ scene: 'studio', lit: 'overcast' });
       const back = await look({ lit: 'day' }), again = apart(await picture(), day); holds(`${DOMED}, day again: the picture as before`, again.any <= 40 && again.most <= 4, { long: back.long, ...again });      // this watch's own noise: up to 14 points by 3 levels with no lens in between
 
-      const still = (await look({ scene: 'studio', lit: 'desk', sun: null })).dome; await open(DOMED, true); await ev('H.start && H.start()'); let come = null;
+      const still = (await look({ scene: 'studio', lit: 'desk', sun: null })).dome; await open(DOMED, { running: true }); await ev('H.start && H.start()'); let come = null;
       await ev(`H.setWristLook({ lit: 'desk' })`); for (const t = Date.now(); Date.now() - t < 15000 && !(come && come.on && come.lamps[0] && come.lamps[1]); await lib.sleep(50)) come = await ev('H.wrist.dome');
       const same = (p, q) => !!p && !!q && Math.abs(p.high - q.high) < 0.3 && Math.abs(p.least - q.least) < 0.05 && Math.abs(p.most - q.most) < 0.15;
       holds(`${DOMED}, on a running clock: both patterns of the desk lamp come in by themselves, as on a still one`, !!come && come.on && !!still && same(come.lamps[0], still.lamps[0]) && same(come.lamps[1], still.lamps[1]), { still, come });
@@ -123,7 +153,13 @@ await lib.run(async () => {
       holds(`${MAGNIFIED}, desk lamp: a pattern for each of its two lamps, though the glass is flat`, !!lens.dome && lens.dome.flat && !!lens.dome.magnifier && lens.long > 0 && lens.dome.lamps.filter(Boolean).length === 2, lens);
       holds(`${MAGNIFIED}: a bright patch in a dark edge near the lens, the dial elsewhere as under plain glass, no light out of nothing`, !!thrown && thrown.every((t) => t.dark < 0.5 && t.bright > 1.15 && t.elsewhere < 0.01 && t.light < 1.005 && t.light > 0.9), thrown); console.log(`${MAGNIFIED}: ${(thrown || []).map((t) => `${t.high}°/${t.turn} ${t.dark} to ${t.bright}, elsewhere ${(100 * t.elsewhere).toFixed(1)} % touched, all light ${t.light}`).join('; ')}`);
       const soft = await look({ lit: 'overcast' }); holds(`${MAGNIFIED}, overcast: nothing`, soft.long === 0 || !soft.dome || soft.dome.lamps.every((x) => !x), soft);
-      for (const id of OTHERS) { await open(id); const s = await look({ lit: 'sun', sun: null }); await picture(`${id}-sun`); holds(`${id}, sun: has it`, !!s.dome && s.long > 0, s); }
+      for (const id of OTHERS) { await open(id); const s = await look({ lit: 'sun', sun: null }); const lit = await steady(`${id}-sun`), left = await missed(); holds(`${id}, sun: has it`, !!s.dome && s.long > 0, s); holds(`${id}: all that lies under the glass has it`, left.length === 0, left);
+        if (s.dome && !s.dome.round) { const b = await beside(lit, await without()); holds(`${id}: changes nothing beside the glass`, b.changed > 300 && b.out < 0.02 * b.changed, b); console.log(`${id}: ${b.changed} points changed, ${b.out} of them beside the glass`); } }
+      for (const id of [DOMED, FLAT, MAGNIFIED]) {
+        const seen = {}, count = async (name) => { await page.frames(4, 60); await lib.sleep(1500); await page.frames(2, 60); seen[name] = await ev('long().size'); };
+        await open(id, { light: 'classic' }); await count('classic'); await open(id, { light: 'case' }); await count('case'); await ev(`H.setLight('real')`); await count('real'); await ev(`H.setNight(true, true)`); await count('night'); await ev(`H.setNight(false, true)`); await count('again');
+        holds(`${id}, watch only: ${id === DOMED ? 'in the jewel box and the real room, not in the classic light or at night' : 'none of it'}`, id === DOMED ? seen.case > 0 && seen.real === seen.case && seen.again === seen.case && !seen.classic && !seen.night : Object.values(seen).every((n) => n === 0), seen); console.log(`${id}, watch only: parts that have it: ${JSON.stringify(seen)}`);
+      }
       holds('no error in all of it', faults().length === 0, faults());
     }
     console.log(reasons.length ? `${reasons.length} of ${checked} failed` : `all ${checked} hold`); return reasons.length ? 1 : 0;
