@@ -6,7 +6,8 @@
 //   3. a part under the mouse, and one tapped, says its name and the maker's number; Names writes them on the parts;
 //   4. table: a drag slides the table, and the names are there;
 //   5. movement: a drag on the rotor turns it, one beside it turns the movement, and Camera's Free, Out of the way and Hidden work;
-//   6. on the wrist the watch is whole again and the address says so; on a phone a finger taps and slides;
+//   6. on the wrist the watch is whole again and the address says so; on a phone a finger taps and slides, and no part lies under the slider,
+//      on a short screen either (an iPhone's with the browser's bars showing);
 //   7. the stage says how the parts are shown, and counts the triangles of that view and no other;
 //   8. nothing is reported as an error.
 //
@@ -81,6 +82,13 @@ await lib.run(async () => {
     { const [X, Y, W, H] = await stage(); let c = ''; for (let j = 2; j < 14 && !c; j++) for (let i = 3; i < 8 && !c; i++) { const q = [{ x: X + W * i / 10, y: Y + H * j / 18, id: 1 }]; await page.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: q }); await page.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.frames(3, 80); c = await card(); } check(!!c, `on a phone a tap names a part (${c})`, 'none'); await shot('phone-named');
       const b = await ev(`(() => { const r = document.querySelector('.apart-slide').getBoundingClientRect(), n = document.querySelector('.apart-all').getBoundingClientRect(); return [r.x, r.y + r.height / 2, r.width, r.height, n.height]; })()`); check(b[3] >= 44 && b[4] >= 44, 'the slider and Names are 44 px high', `${b[3]}, ${b[4]}`);
       await page.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: b[0] + b[2] - 12, y: b[1], id: 1 }] }); for (let i = 1; i <= 16; i++) { await page.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: b[0] + b[2] - 12 - (b[2] - 24) * 0.6 * i / 16, y: b[1], id: 1 }] }); await lib.sleep(16); } await page.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await settle(500); const a = await amount(); check(a > 0.25 && a < 0.55, `a finger on the slider puts it together (${a})`); await shot('phone-half'); }
+    // the picture alone, its strip under the slider: nothing there but the ground, which has no edges
+    for (const [w, h] of [[390, 664], [375, 553], [390, 844]]) for (const as of ['exploded', 'table']) {
+      await page.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 2, mobile: true }); await open(`wrist=0&parts=${as}&${TIME}`); await until(`document.querySelector('.apart[data-way]')`); if (as === 'exploded') await slide(1); await settle(1000); await shot(`phone-${w}x${h}-${as}`);
+      const b = await ev(`(() => { const f = document.querySelector('.apart').getBoundingClientRect(), r = document.querySelector('.apart-bar').getBoundingClientRect(); return [f.x, r.y, f.width, f.bottom - r.y, f.height]; })()`), m = await picture(), at = (x, y, k) => m.px[(Math.round(y * 2) * m.width + Math.round(x * 2)) * m.channels + k]; let edges = 0;
+      for (let y = b[1] + 1; y < b[1] + b[3] - 1; y++) for (let x = b[0] + 1; x < b[0] + b[2] - 3; x++) if ([0, 1, 2].some((k) => Math.abs(at(x, y, k) - at(x + 2, y, k)) > 12)) edges++;
+      check(edges === 0, `${w} by ${h}, ${as}: no part under the slider and Names (the frame is ${Math.round(b[4])} px high)`, `${edges} places`);
+    }
 
     // 7: what the stage says of it, which pages and tools count by
     await page.goto(`${base}watch3d/kit/stage.js`); const told = JSON.parse(await ev(`(async () => {

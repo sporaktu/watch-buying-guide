@@ -47,13 +47,16 @@ export async function openParts(S) {
   const tall = () => camera.aspect < 0.8;
   /** A view of what shows now: everything in the frame, clear of the slider. In the stage's own terms: its distance is multiplied by fit(). */
   function fitted(dir, up = [0, 1, 0], list = parts.corners()) {
-    const f = S.frame(), low = f.h > 260 ? barFoot() / f.h : 0, v = parts.fitTo(list, dir, up, camera.aspect / (1 - low), { fov: FOV, fill: 0.93 });
+    const low = lowest(), v = parts.fitTo(list, dir, up, camera.aspect / (1 - low), { fov: FOV, fill: 0.93 });
     v.dist /= 1 - low;                   // the part of the frame over the slider is filled, and its middle is higher than the frame's
     const d = V(...v.dir), r = V(...v.up).cross(d).normalize(), u = d.clone().cross(r), t = V(...v.target).addScaledVector(u, -low * TAN * v.dist);
     page.farthest = Math.max(page.farthest, 520, v.dist * 1.35);
     return { ...v, target: t.toArray() };
   }
-  const barFoot = () => (page.way === 'exploded' || page.way === 'table' ? 60 : 0);
+  // The slider's strip at the foot of the frame, in px and as a part of its height. On a phone held upright with the browser's own bars showing, the frame is some 250 px high: a lower strip there.
+  const barFoot = () => (page.way === 'exploded' || page.way === 'table' ? (S.frame().h < 320 ? 46 : 60) : 0), lowest = () => Math.min(0.4, barFoot() / Math.max(1, S.frame().h));
+  /** The shape of what is over the strip, for which the table is laid. */
+  const shape = () => camera.aspect / (1 - lowest());
   /** From the watch as it always opens, whole, round to where its parts are best seen along their whole length. */
   function along(a) {
     const k = ease(clamp(a / 0.5)), d0 = V(...VIEWS.hero.dir).normalize(), d1 = (tall() ? V(0.62, -0.62, 0.34) : V(0.58, 0.66, 0.4)).normalize(), u1 = tall() ? V(0, 0, 1) : V(0, 1, 0);
@@ -150,7 +153,7 @@ export async function openParts(S) {
     /** Another way of showing them. */
     set(way, instant) {
       const first = page.way === null; page.way = way; page.still = way !== 'movement'; page.farthest = 520; pinned = over = null; tell(null); run = 0;
-      frame = S.frame(); if (way === 'table') parts.lay(camera.aspect);
+      frame = S.frame(); if (way === 'table') parts.lay(shape());
       table.visible = way === 'table';
       const r = way === 'table' ? 190 : 75, near = way === 'table' ? 5 : 20, far = way === 'table' ? 420 : 320; Object.assign(lamp, way === 'table' ? { left: -r, right: r, top: r, bottom: -r, near, far } : lampWas); lamp.updateProjectionMatrix();
       const flat = way === 'table'; controls.enablePan = flat; controls.screenSpacePanning = true; controls.minAzimuthAngle = flat ? -1.3 : -Infinity; controls.maxAzimuthAngle = flat ? 1.3 : Infinity;
@@ -178,12 +181,12 @@ export async function openParts(S) {
       if (point && !S.held()) look();
     },
     drawn() {
-      const f = S.frame(); if (!frame || f.x !== frame.x || f.y !== frame.y || f.w !== frame.w || f.h !== frame.h || !ui.style.width) Object.assign(ui.style, { left: `${f.x}px`, top: `${f.y}px`, width: `${f.w}px`, height: `${f.h}px` });
+      const f = S.frame(); if (!frame || f.x !== frame.x || f.y !== frame.y || f.w !== frame.w || f.h !== frame.h || !ui.style.width) Object.assign(ui.style, { left: `${f.x}px`, top: `${f.y}px`, width: `${f.w}px`, height: `${f.h}px` }), ui.classList.toggle('low', f.h < 320);
       const other = frame && Math.abs(f.w / f.h - frame.w / frame.h) > 0.02; frame = f; if (other && page.way) page.sized();
       write();
     },
     /** Another shape of window: the table is laid again for it. */
-    sized() { if (page.way === 'table' && Math.abs(camera.aspect - state.sized.aspect) > 0.15) { parts.lay(camera.aspect); pose(); } if (!reader || page.way === 'table') S.place(looks('hero'), true, 'hero'); S.moved(); },
+    sized() { if (page.way === 'table' && Math.abs(shape() - state.sized.aspect) > 0.15) { parts.lay(shape()); pose(); } if (!reader || page.way === 'table') S.place(looks('hero'), true, 'hero'); S.moved(); },
     box() { pose(); return new THREE.Box3().setFromPoints(parts.corners().map((c) => c.applyMatrix4(root.matrixWorld))); },
     dispose() {
       if (disposed) return; disposed = true; for (const f of off) f(); ui.remove(); canvas.style.cursor = ''; parts.mark(null); if (page.way) { parts.setWay('exploded', true); parts.setAmount(0); pose(); }
