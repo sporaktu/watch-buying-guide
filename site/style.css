@@ -454,6 +454,10 @@ section{margin-top:88px}
 .specs dd small.steel-why{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-top:6px;color:var(--muted)}
 .specs dd small.steel-why .tag.st{flex:none;vertical-align:0}
 .live3d,.live3d-stage{position:absolute;inset:0}
+/* In a card the line that says the site is unofficial (watch3d/kit/mark.js) has a strip of its own over the watch, clear of it and of "Show photo". */
+.live3d-stage{top:24px}
+.live3d .w3-unofficial{top:-21px;bottom:auto !important}
+.live3d .w3-mark{--w3-line-bottom:30px}
 .live3d-stage{visibility:hidden}
 .is-3d .live3d-stage{visibility:visible}
 .is-3d canvas:focus-visible{outline:2px solid #18181a;outline-offset:-2px}

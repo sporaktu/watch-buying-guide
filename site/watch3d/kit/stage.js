@@ -14,7 +14,7 @@ import { makeDisplay, GROUND, LIGHT } from './display.js';
 import { readOptions } from './options.js';
 import { familyOf, joinSizes } from './family.js';
 import { makePicker } from './picker.js';
-import { pictureMark, markWords } from './mark.js';
+import { pictureMark, markWords, unofficialLine } from './mark.js';
 import { expect } from './kept.js';
 import { rotorOf, rotorWay } from './rotor.js';
 import { makeLater } from './later.js';
@@ -1508,12 +1508,18 @@ export async function mount(container, options = {}) {
     const mark = pictureMark();
     container.append(mark.el);
     undo.push(() => mark.el.remove());
+    const line = unofficialLine();
+    container.append(line.el);
+    undo.push(() => line.el.remove());
     remark = () => {
       mark.say(canvas.hidden || !current || !current.options || !current.model ? '' : markWords(current.options.model(current.model())));
       // In the stage's own full screen the controls lie over its foot, so the words stand above them.
       // Elsewhere they are at the foot, unless the page says otherwise (room.css, whose bar lies there).
       mark.el.style.top = ownFull() ? 'auto' : 'var(--w3-mark-top, auto)';
-      mark.el.style.bottom = ownFull() ? `${ui.offsetHeight + 6}px` : 'var(--w3-mark-bottom, 6px)';
+      mark.el.style.bottom = ownFull() ? `${ui.offsetHeight + 26}px` : 'var(--w3-mark-bottom, calc(var(--w3-line-bottom, 6px) + 20px))';
+      line.shown(!canvas.hidden && !!current);
+      line.el.style.top = ownFull() ? 'auto' : 'var(--w3-line-top, auto)';
+      line.el.style.bottom = ownFull() ? `${ui.offsetHeight + 6}px` : 'var(--w3-line-bottom, 6px)';
     };
     // (display rather than hidden, which the inline display would override)
     const follow = () => {
