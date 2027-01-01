@@ -129,11 +129,13 @@ await lib.run(async () => {
               const hit=document.elementFromPoint(r.left+r.width/2, r.top+r.height/2); return !!hit&&(e===hit||e.contains(hit))};
             const box=document.querySelector(${q}), r=box.getBoundingClientRect();
             const all=${c.results ? `[...document.querySelectorAll(${JSON.stringify(c.results)})].filter(e=>e.offsetHeight)` : '[]'};
-            return {box:inSight(box), with:${c.with ? `inSight(document.querySelector(${JSON.stringify(c.with)}))` : 'true'}, at:[Math.round(r.top),Math.round(r.bottom)], typed:box.value, results:all.filter(inSight).length, of:all.length}})()`);
+            return {box:inSight(box), with:${c.with ? `inSight(document.querySelector(${JSON.stringify(c.with)}))` : 'true'}, at:[Math.round(r.top),Math.round(r.bottom)], typed:box.value, results:all.filter(inSight).length, of:all.length,
+              crushed:all.filter(e=>e.clientHeight&&e.scrollHeight>e.clientHeight+1).length}})()`);
           if (!seen.box) faults.push(`the box (${seen.at.join('–')}) is not all in sight (${top}–${top + height})`);
           if (!seen.with) faults.push(`${c.with} is not in sight`);
           if (seen.typed !== c.text) faults.push(`the box reads ${JSON.stringify(seen.typed)}, not ${JSON.stringify(c.text)}`);
           if (c.results && seen.results < 3) faults.push(`${seen.results} of ${seen.of} results in sight`);
+          if (seen.crushed) faults.push(`${seen.crushed} results are squeezed into their neighbours`);
 
           // The keyboard goes away: the field is emptied first, so that only the keyboard differs from before.
           await ev(`(()=>{const e=document.querySelector(${q}); if(!e.closest('dialog')){e.value=''; e.dispatchEvent(new Event('input',{bubbles:true}))} e.blur()})()`);

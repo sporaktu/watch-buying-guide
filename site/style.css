@@ -372,7 +372,7 @@ html[data-page="map"] #mapToggle{display:none}
   .fr{grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:center;min-height:48px;padding:7px 16px 7px 12px;font-size:17px}
   /* Little is left above the keyboard on a phone lying down (js/nav.js): the matches stand in columns, without their headings. */
   .rail.find.kb-low .rail-q{padding-block:4px}
-  .rail.find.kb-low .rail-res:not([hidden]){display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));align-content:start}
+  .rail.find.kb-low .rail-res:not([hidden]){display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));grid-auto-rows:max-content;align-content:start}
   .rail.find.kb-low .fg{display:contents}
   .rail.find.kb-low .fg-h{display:none}
   .rail.find.kb-low .fr-none{grid-column:1 / -1}
@@ -759,8 +759,9 @@ html:has(.wl.sheet){overflow:hidden}
 .wl.kb-low :is(.wl-head,.wl-brand,.wl-more,.wl-note,.wl-choices){display:none}
 .wl.kb-low .wl-top{margin:5px 10px}
 .wl.wl.kb-low>.wl-find{margin:5px 10px}
-.wl.kb-low .wl-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));align-content:start}
+.wl.kb-low .wl-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));grid-auto-rows:max-content;align-content:start}
 .wl.kb-low .wl-group{display:contents}
+.wl.kb-low .wl-row{padding-block:2px;line-height:1.2}
 .wl.kb-low .wl-name::before{content:attr(data-brand) " "}
 /* The brands a search or a budget keeps, over the page while a phone's keyboard is up (js/brands.js). */
 .kb-hits{position:fixed;left:0;right:0;z-index:60;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));align-content:start;padding:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);background:var(--paper);border-top:2px solid var(--ink)}
