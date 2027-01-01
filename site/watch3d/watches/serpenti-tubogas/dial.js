@@ -4,6 +4,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { bevelPlate, roundPoly, merge } from '../../kit/geo.js';
 import { D, dropAt, lipZ } from './dims.js';
 import { BAR, printing } from './dial-print.js';
+import { lights } from './finish.js';
 
 // Everything that differs from dial to dial. ground: the plate; room: how much of the display case's light it takes; sheen: what a lit ray adds and a shaded one takes away; ink: the print.
 // marks: how light steel markers are at 6 and at 12 (gold ones are nearly even); bar: whether the name stands on a bar; gold: the name in the trim's metal. Read off 101817, 102824, 102123, 103708, 102790, 103070, 103903.
@@ -95,7 +96,7 @@ function markerMaterial(base, report, shade) {
       #include <opaque_fragment>`)}`;
   };
   m.customProgramCacheKey = () => `${base.customProgramCacheKey()} dial marker ${shade}`;
-  return m;
+  return lights(m);
 }
 
 function buildDial({ model, trim, report }) {

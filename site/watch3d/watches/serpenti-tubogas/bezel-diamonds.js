@@ -8,6 +8,7 @@ import { through } from '../../kit/through.js';
 import { D, dropAt, lipZ } from './dims.js';
 import { ROWS, ringAt } from './bezel.js';
 import { stones, stoneMaterial } from './gems-bezel.js';
+import { lights, withLight } from './finish.js';
 
 const { PI, hypot, min, max, sqrt, abs } = Math, TAU = PI * 2, RAD = PI / 180;
 
@@ -190,7 +191,7 @@ function shade(m, light, key) {
     light(s, renderer);
     s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '').replace('#include <opaque_fragment>', 'outgoingLight *= vColor.rgb;\n#include <opaque_fragment>');
   };
-  return m;
+  return lights(m);
 }
 function beadMetal(metal) {
   const m = metal.clone(), white = 1 / max(m.color.r, m.color.g, m.color.b);
@@ -199,11 +200,11 @@ function beadMetal(metal) {
     s.fragmentShader = `float beadRoom( vec3 d ) { ${BEAD_ROOM} }\n${s.fragmentShader.replace('#include <opaque_fragment>', `
       #ifdef USE_ENVMAP
       { float plain = smoothstep( 0.45, 0.7, envMapIntensity ), lit = smoothstep( 0.02, 0.1, envMapIntensity ), seen = beadRoom( inverseTransformDirection( reflect( - geometryViewDir, normal ), viewMatrix ) );
-        vec3 room = pow( diffuseColor.rgb * ${white.toFixed(3)}, vec3( mix( 2.2, 1.0, min( seen, 1.0 ) ) ) ) * seen;      // gold is deeper where it mirrors shade
-        outgoingLight = mix( outgoingLight * 0.6 + room * 0.6 * lit, mix( outgoingLight, room, 0.92 ), plain ); }
+        vec3 room = pow( diffuseColor.rgb * ${white.toFixed(3)}, vec3( mix( 2.2, 1.0, min( seen, 1.0 ) ) ) ) * seen * dayLeft;      // gold is deeper where it mirrors shade
+        outgoingLight = mix( outgoingLight * 0.6 + room * ( dayLeft < 1.0 ? 1.0 : 0.6 * lit ), mix( outgoingLight, room, 0.92 ), plain ); }
       #endif
-      #include <opaque_fragment>`)}`;
-  }, `tubogas bead ${white.toFixed(3)}`);
+      #include <opaque_fragment>`)}`; withLight(s);
+  }, `tubogas bead 2 ${white.toFixed(3)}`);
 }
 
 function buildDiamondBezel({ model, trim, report }) {

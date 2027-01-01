@@ -22,7 +22,7 @@ const Z = {
   roof: 0.85,                                  // nothing stands over this: the sapphire's inner face is at 1.0
   face: -D.movementZ, grid: -D.movementZ - 0.02, pocket: 0.1, corner: -D.movementZ - 0.2, ledge: 0.12,   // [R] the grid is level with the ribs
   head: 0.17, under: -0.9,                     // [R] how far the screws' heads lie down their holes; [E] the bridges' undersides, but over a wheel
-  rotor: [-1.33, 0.65], plate: -0.9,           // [R] the rotor's weight is two millimetres deep; [E] its plate passes over the toothed wheel
+  rotor: [-1.3, 0.7], plate: -0.9,           // [R] the rotor's weight is two millimetres deep; [E] its plate passes over the toothed wheel
   drive: [-1.49, -1.02], well: -1.5, wheel: [-1.62, -1.39], pocket2: -1.72,   // [R] the toothed wheel, the well's floor; the reversing wheel in its pocket
   second: [0.02, 0.18], third: [-0.5, -0.36], fourth: [0.04, 0.17], barrel: [-0.75, -0.3], escape: [-1.1, -0.98], fork: [-0.95, -0.81],   // second [R]
   balance: [-0.6, -0.22], spring: -0.13, floor: -1.9, back: -D.movementZ - D.movementT + 0.02,
