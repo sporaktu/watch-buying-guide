@@ -11,7 +11,7 @@
 // Before anything is written the whole change is tried on a throwaway copy (in TMPDIR), which is also where the printed
 // changes to generated files come from.
 //
-// A watch that other things lean on, or that the guide's own sentences name, is refused with the reasons and what to change by hand.
+// A watch that other things lean on is refused with the reasons and what to change by hand.
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync, rmSync, mkdirSync, mkdtempSync, copyFileSync, realpathSync, constants } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import os from 'node:os';
@@ -166,7 +166,7 @@ function takeWatch(id) {
   if (w.benchmark && !others.some((o) => o.benchmark === w.benchmark)) plan.refusals.push(`it is the last build of the "${w.benchmark}" benchmark: the Benchmarks page needs a decision (site/data/benchmarks.json, benchmarks/).`);
   const leans = Object.entries(json('site/data/watch-prices.json')).filter(([, v]) => v.same === id).map(([k]) => k);
   if (leans.length) plan.refusals.push(`${leans.join(', ')} take${leans.length > 1 ? '' : 's'} its price ("same" in site/data/watch-prices.json): move the price to one of them first.`);
-  if (!others.some((o) => d.brandOf(o) === brand)) plan.refusals.push(`it is the only watch of ${brand}, so the brand's page and share picture change kind: make the changes below, then run node tools/data.mjs and node tools/embeds.mjs, and look at site/og/brand/.`);
+  if (!others.some((o) => d.brandOf(o) === brand)) plan.notes.push(`It is the only watch of ${brand}, so the brand's page and share picture change kind: look at site/og/brand/.`);
   const hard = ['.circleci/config.yml', 'tools/build.mjs'].filter((f) => readFileSync(at(f), 'utf8').includes(`watch/${id}/index.html`));
   if (hard.length) plan.refusals.push(`${hard.join(' and ')} check its page by name: put another watch's page there first.`);
 
@@ -251,9 +251,9 @@ function takeWatch(id) {
     }
   }
 
-  // Sentences of the guide that name it are for a person to word again, so the watch is refused until they are.
+  // Sentences of the guide that name it say something about the watch, which a takedown does not undo: they are listed, to reword.
   const named = sentences(d, brand, full, short);
-  if (named.length) plan.refusals.push(`the guide still names it. Reword these, commit, and run this again:\n${named.join('\n')}`);
+  if (named.length) plan.notes.push(`The guide's own sentences still name it. The watch comes off all the same; reword these if they should go too:\n${named.join('\n')}`);
   return { patterns: [...photoPatterns, new RegExp(`(?<![\\w-])${escapeRe(id)}(?![\\w-])`), ...(others.some((o) => o.face === w.face) ? [] : [new RegExp(`['"]${escapeRe(w.face)}['"]`)])], says: full };
 }
 
