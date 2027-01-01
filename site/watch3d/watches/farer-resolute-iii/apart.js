@@ -22,7 +22,7 @@ const FRONT = { dial: 44.5, 'hour hand': 48.5, 'minute hand': 51.5, 'seconds han
 const BACK = { 'case back gasket': 113.5, 'case back': 117.5, 'case back glass': 122, 'case back screw': 126 };
 const STEM = 18.5, CROWN = 25;
 
-export const estimate = ['dial', 'crystal gasket', 'case back gasket', 'case back screw', 'case back glass', 'case'];
+export const estimate = ['rotor weight, its underside', 'dial', 'crystal gasket', 'case back gasket', 'case back screw', 'case back glass', 'case'];
 
 /** The parts of a mesh's shape, sorted by where the middle of each triangle is: of(x, y, z) -> key. */
 function parted(mesh, of) {
@@ -205,7 +205,14 @@ export async function makeParts({ built, worn, M, watch, frozen, pause = async (
     if (!n && !stepOut.done) built.report.warnings.push('apart: the step under the rotor is not where it was'); else stepOut.done = true; return c;
   };
   const turning = new THREE.Group(), weight = new THREE.Group(), lift = new THREE.Matrix4().makeTranslation(0, 0, SEAT - D.movementH); weight.add(turning); turning.rotation.z = REST; turning.name = 'rotor weight';
-  for (const o of mv.moving.rotor.children) { const as = { 'rotor': m.sunray, 'rotor-rim': m.sunrayRim, 'rotor-patches': m.frostPatch, 'rotor bearing': m.grainy }[o.name] || m.polished, c = like(o, as === m.polished ? stepOut(o.geometry) : o.geometry, as); c.applyMatrix4(lift); turning.add(c); }
+  for (const o of mv.moving.rotor.children) {
+    const as = { 'rotor': m.sunray, 'rotor-rim': m.sunrayRim, 'rotor-patches': m.frostPatch, 'rotor bearing': m.grainy }[o.name], put = (c) => { c.applyMatrix4(lift); turning.add(c); };
+    if (as) { put(like(o, o.geometry, as)); continue; }
+    // what is left is its edges, polished, and its underside, which nobody sees in the watch: brushed here (an estimate), or the whole of it would mirror one lamp and burn white
+    const g = stepOut(o.geometry), P = g.getAttribute('position'), a = V(0, 0, 0), b = V(0, 0, 0), c = V(0, 0, 0), n = g.index ? g.index.count : P.count, lists = [[], []];
+    for (let i = 0; i < n; i += 3) { const t = [0, 1, 2].map((k) => (g.index ? g.index.getX(i + k) : i + k)); [a, b, c].forEach((v, k) => v.fromBufferAttribute(P, t[k])); b.sub(a); c.sub(a); b.cross(c).normalize(); lists[b.z < -0.9 ? 1 : 0].push(...t); }
+    lists.forEach((list, k) => { if (list.length) put(like(o, keep(g, list), k ? m.grainy : m.polished)); });
+  }
   const wide = boxOf(turning), R = D.movementR - 0.1;
   const upright = new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), X), flat = { 4: { q: upright }, 3.1: { q: upright }, 3.2: { q: upright } };
   for (const p of PARTS) {
