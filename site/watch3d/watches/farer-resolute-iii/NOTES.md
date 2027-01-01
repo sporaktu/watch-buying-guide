@@ -100,7 +100,9 @@ sister, with its rotor off (good to about half a millimetre). Its screws are pla
 
 The finishes follow owners' photographs, not Farer's evenly lit picture: Geneva stripes as hollow bands running from
 light to dark, one pale frosted metal for ring and plate, a dull disc in the bearing, a rotor rim of the same brushed
-metal as its plate, and a winding wheel of 44 teeth (counted on two pictures) with the dark between them.
+metal as its plate, and a winding wheel of 44 teeth (counted on two pictures): one flat disc with five round-ended windows,
+the dark between its teeth, and two curled clicks on the pinion in its middle. The whole wheel lies in a round pocket, and the jewel beside it lies low in a bay of
+its own that opens into that pocket, so the teeth pass over the stone (the teardown's photographs and an owner's).
 
 ## The movement's heights
 
@@ -214,8 +216,8 @@ Run on 2026-12-11 on the graphics card (ANGLE, NVIDIA GeForce RTX 5090), clock f
 
 - **Six views:** `tools/watch3d-shots.sh http://127.0.0.1:8860/site/ stacked-lume-numerals <dir>` exits 0 with no
   console line, page error or failed request, for each of the four straps.
-- **Counts:** 478,489 triangles and 137 draw calls on the petrol or black strap, 477,449 on either suede; 95
-  geometries, 20 textures, 0 warnings. (The GMT draws 823,217 triangles in 285 calls.)
+- **Counts:** 492,971 triangles and 145 draw calls on the petrol strap since the movement has its real depth and its rotor comes off
+  (478,489 and 137 before), 0 warnings of the page. (The GMT draws 823,217 triangles in 285 calls.)
 - **Own checks that can fail** (each pushes to `report.warnings`, which fails the run): the sizes Farer states and
   the seams between parts (`dims.js`), the strap's loop (`band.js`), the hands' air and their room under the
   crystal, numerals reaching the track or the hour hand, the movement's room under the rotor and the glass, the

@@ -532,6 +532,7 @@ export async function buildMovement({ M, renderer, frozen, report }) {
   const frostFloor = frosted(0xa9abae, 0.5, 0.1);    // the floor of the balance's well, paler
   const frostPatch = frosted(0xb0b3b9, 0.6, 0.45);   // the patches on the rotor, no lighter than the brushed metal round them
   const matt = frosted(0x8b8985, 0.58, 0.1);         // the disc in the bearing's middle
+  const shaded = frosted(0x3a3835, 0.7, 0.1);         // the floor in the shade of the winding wheel's teeth
   const frostDrum = frosted(0x8e9094, 0.5, 0.08);    // the barrel's lid
   // screw heads: satin, not mirror-bright, so a head shows the even pale grey the picture has
   const screwSteel = new THREE.MeshPhysicalMaterial({ color: 0xdcdee2, metalness: 1, roughness: 0.3 });
@@ -563,8 +564,8 @@ export async function buildMovement({ M, renderer, frozen, report }) {
   ].map((l, k) => (k ? eased(l, 1) : l).map(p => traced(...p)));
 
   // what goes in each of the still meshes
-  const still = { stripes: [], frostRing: [], frostPlate: [], frostFloor: [], frostDrum: [], steel: [], grainy: [], wheel: [], screwHead: [], polished: [], gold: [], gilt: [], giltDeep: [], copper: [], ruby: [], rubyDeep: [], matt: [], shadow: [], dark: [] };
-  const mats = { stripes, frostRing, frostPlate, frostFloor, frostDrum, steel, grainy: steelGrain, wheel: wheelGrain, screwHead: screwSteel, polished: F.polished, gold, gilt, giltDeep, copper, ruby, rubyDeep, matt, shadow: F.shadow, dark: M.dark };
+  const still = { stripes: [], frostRing: [], frostPlate: [], frostFloor: [], frostDrum: [], steel: [], grainy: [], wheel: [], screwHead: [], polished: [], gold: [], gilt: [], giltDeep: [], copper: [], ruby: [], rubyDeep: [], matt: [], shaded: [], shadow: [], dark: [] };
+  const mats = { stripes, frostRing, frostPlate, frostFloor, frostDrum, steel, grainy: steelGrain, wheel: wheelGrain, screwHead: screwSteel, polished: F.polished, gold, gilt, giltDeep, copper, ruby, rubyDeep, matt, shaded, shadow: F.shadow, dark: M.dark };
   // a bridge's side: the bevel is polished, the wall down into the moat only turned, so it does not flash like a mirror
   const bridgeSide = (outline, foot, top = null) => {
     const levels = [[0, 0, Z_FACE], [0.03, 0.03, Z_FACE - 0.03], [BEVEL, 0.03, Z_FACE - BEVEL], [GROOVE_R - BRIDGE_R, 0.03, foot]];
@@ -614,15 +615,17 @@ export async function buildMovement({ M, renderer, frozen, report }) {
   // ---- the striped plate and the balance cock
   {
     const openings = [
-      ...RUBIES.map(([at, r]) => hole(at, r + 0.03, 28)), ...GOLDS.map(([at, r]) => hole(at, r, 28)), ...SINKS.map(at => hole(at, 0.34, 16)),
+      ...RUBIES.slice(0, 3).map(([at, r]) => hole(at, r + 0.03, 28)), ...GOLDS.map(([at, r]) => hole(at, r, 28)), ...SINKS.map(at => hole(at, 0.34, 16)),
       ...BUSHES.map(at => hole(at, 0.47, 20)), ...STUDS.map(at => hole(at, 0.3, 16)), block(OBLONG.at, 1.0, 0.56, OBLONG.deg, 0.27),
     ];
     const outline = bridgeOutline(), foot = under(1.66), wheelHole = wheelOpening();
+    // the last jewel lies low, in a round bay of its own that opens into the wheel's pocket, and the wheel's teeth pass over it (teardown and owners' photographs)
+    const [low, lowR] = RUBIES[3], bay = hole(low, 0.72, 48), Z_BAY = under(1.2);
     // the rotor's seat is milled into the face, out to the balance's well, and runs together with the pocket of the winding wheel
-    const edge = [[ringPts(SEAT_OUT, 120)], [wheelHole]].reduce((l, [cut]) => l && notch(l, cut), outline);
+    const edge = [[ringPts(SEAT_OUT, 120)], [wheelHole], [bay]].reduce((l, [cut]) => l && notch(l, cut), outline);
     const seat = [[hole(B, WELL_R, 120)], [wheelHole]].reduce((l, [cut]) => l && notch(l, cut), ringPts(SEAT_OUT + 0.02, 120));
     if (!edge || !seat) warn("the rotor's seat does not meet the bridge's edge as it should");
-    const face = plate(edge || outline, { holes: [hole(PINS[0][0], 0.3, 20), ...openings], z0: under(1.12), z1: Z_FACE, bevel: 0, holeBevel: 0.04 });
+    const face = plate(edge || outline, { holes: [hole(PINS[0][0], 0.3, 20), ...openings], z0: Z_BAY, z1: Z_FACE, bevel: 0, holeBevel: 0.04 });
     put(face, 'stripes');
     bridgeSide(outline, foot, ([x, y]) => (Math.hypot(x, y) < SEAT_OUT + 0.06 ? Z_SEAT : Z_FACE));
     still.shadow.push(flatDisc(0.32, 20, under(1.0), PINS[0][0]));
@@ -639,18 +642,22 @@ export async function buildMovement({ M, renderer, frozen, report }) {
       still.rubyDeep.push(j.stone); still.polished.push(j.pivot);
     }
     // the hollow the winding wheel turns in
-    still.frostRing.push(flat(wheelHole.map(p => add(W, [(p[0] - W[0]) * 1.02, (p[1] - W[1]) * 1.02])), under(1.12)));
-    // between its teeth it is dark all the way down
-    still.shadow.push(plate(ringPts(3.0, 72).map(p => add(W, p)), { holes: [ringPts(2.15, 48).map(p => add(W, p))], z0: under(1.12), z1: under(1.112), bevel: 0 }).top);
+    {
+      const pocket = wheelHole.map(p => add(W, [(p[0] - W[0]) * 1.02, (p[1] - W[1]) * 1.02])), floor = notch(pocket, bay);
+      if (!floor) warn("the low jewel's bay does not open into the winding wheel's pocket");
+      put(plate(floor || pocket, { z0: Z_BAY, z1: under(1.12), bevel: 0 }), 'frostRing');
+      // round the wheel's teeth the pocket lies in their shade, but for the jewel's bay
+      const away = Math.asin(0.75 / 2.86), dir = Math.atan2(low[1] - W[1], low[0] - W[0]), turn = TAU - 2 * away, go = (r, n) => Array.from({ length: n + 1 }, (_, k) => { const a = dir + away + turn * k / n; return [W[0] + r * Math.cos(a), W[1] + r * Math.sin(a)]; });
+      still.shaded.push(flat([...go(3.04, 96), ...go(2.5, 96).reverse()], under(1.105)));
+      put(plate(hole(low, 0.74, 48), { holes: [hole(low, lowR + 0.03, 28)], z0: Z_BAY - 0.2, z1: Z_BAY, bevel: 0, holeBevel: 0.03 }), 'frostRing');
+    }
     // jewels pressed into the plate, the barrel arbor's the biggest, with the arbor's end in it
     RUBIES.forEach(([at, r], k) => {
-      const j = jewel(at, r, Z_FACE - 0.03, { segs: 24 });
+      const j = jewel(at, r, (k === 3 ? Z_BAY : Z_FACE) - 0.03, { segs: 24 });
       still.rubyDeep.push(j.stone);
       still.polished.push(j.pivot);
       if (!k) { const end = plate(hole(at, 0.33, 20), { z0: Z_FACE - 0.35, z1: Z_FACE - 0.07, bevel: 0.04 }); still.screwHead.push(domed(end.top, at, 0.33, 0.25)); still.polished.push(end.edge); }
     });
-    // the one beside the winding wheel has a turned ring round it, which reaches in over the wheel's opening
-    { const [at, r] = RUBIES[3], ring = plate(hole(at, 0.72, 36), { holes: [hole(at, r + 0.03, 28)], z0: under(1.12), z1: Z_FACE + 0.02, bevel: 0.05, holeBevel: 0.05 }); still.grainy.push(ring.top); still.polished.push(ring.edge); }
     // down three round openings the train's gilt wheels show, their teeth across the dark
     for (const [at, r, deg] of GOLDS) {
       const R = 2.1, o = add(at, [Math.cos(deg * DEG) * (R - 0.3 * r), Math.sin(deg * DEG) * (R - 0.3 * r)]);
@@ -813,14 +820,15 @@ export async function buildMovement({ M, renderer, frozen, report }) {
   winder.name = 'winding wheel'; pinion.name = 'winding pinion';
   winder.position.set(W[0], W[1], 0); pinion.position.set(W[0], W[1], 0);
   {
-    const teeth = plate(gearOutline(2.9, 44, 0.5), { holes: [ringPts(2.2, 48)], z0: Z_FACE - 0.36, z1: Z_FACE - 0.08, bevel: 0 });   // 44 teeth, counted on Farer's picture and an owner's
-    const body = plate(ringPts(2.4, 72), {
-      holes: [...crossings(1.55, 2.0, 5, 0.42, { phase: 53 * DEG, steps: 12 }), ringPts(1.13, 40)], z0: Z_FACE - 0.3, z1: Z_FACE - 0.04, bevel: 0.035,
-    });
-    winder.add(mesh(join([teeth.top, body.top]), wheelGrain, 'winding wheel'), mesh(join([teeth.edge, body.edge]), F.polished, 'winding wheel-edges'));
-    const pin9 = plate(gearOutline(0.9, 18, 0.18), { holes: [0, 1, 2].map(k => hole(polar(0.42, 60 + 120 * k), 0.1, 10)), z0: Z_FACE - 0.48, z1: Z_FACE - 0.14, bevel: 0 });
-    const arbor = plate(ringPts(0.2, 16), { z0: Z_FACE - 0.3, z1: Z_FACE - 0.08, bevel: 0.03 });
-    pinion.add(mesh(pin9.top, wheelGrain, 'winding pinion'), mesh(join([pin9.edge, domed(arbor.top, [0, 0], 0.2, 0.3), arbor.edge]), F.polished, 'winding pinion-edges'));
+    // 44 teeth, counted on Farer's picture and an owner's; short, on a broad flat rim with five round-ended windows (an owner's macro of the G101)
+    const windows = crossings(1.48, 2.14, 5, 0.6, { phase: 53 * DEG, steps: 12 }).map(l => roundPoly(l, 0.28, 5));
+    const disc = plate(gearOutline(2.95, 44, 0.33), { holes: [...windows, ringPts(1.15, 40)], z0: Z_FACE - 0.36, z1: Z_FACE - 0.06, bevel: 0, holeBevel: 0.03 });
+    winder.add(mesh(disc.top, wheelGrain, 'winding wheel'), mesh(disc.edge, F.polished, 'winding wheel-edges'));
+    // the pinion in its middle, with the two curled clicks that lie on it
+    const pin9 = plate(gearOutline(0.95, 20, 0.16), { z0: Z_FACE - 0.48, z1: Z_FACE - 0.2, bevel: 0 });
+    const clicks = [1, -1].map(k => plate(ribbon([-150, -105, -60, -15, 30, 75, 110].map(c => { const q = polar(0.27, k > 0 ? c : 180 - c); return [q[0] + 0.34 * k, q[1]]; }), 0.2), { z0: Z_FACE - 0.3, z1: Z_FACE - 0.12, bevel: 0.025 }));
+    const arbor = plate(ringPts(0.17, 20), { z0: Z_FACE - 0.3, z1: Z_FACE - 0.06, bevel: 0.03 });
+    pinion.add(mesh(pin9.top, matt, 'winding pinion'), mesh(join(clicks.map(c => c.top)), screwSteel, 'winding pinion clicks'), mesh(join([pin9.edge, ...clicks.map(c => c.edge), domed(arbor.top, [0, 0], 0.2, 0.3), arbor.edge]), F.polished, 'winding pinion-edges'));
   }
   turned.add(winder, pinion);
 
