@@ -2,10 +2,22 @@
 // drawn from a few sides beside two balls that stand in the same light, a matte white one and a polished one. A part glows when it is more than 3 times as bright
 // as the brighter ball, and more than twice what it is beside them by day; a part of which less than half is bright only catches the lamp. The lume is left out of the picture while it is measured: it does shine by itself.
 
+/** Runs in the page: the parts of three.js the stage itself uses. In site/ they are a file of their own. The built site has them in one of the bundles stage.js imports, under
+ *  other names, so there each is known by what it says of itself. A second copy of three.js would not do: the stage would not know its objects. */
+async function threeOf(base) {
+  const stage = `${base}watch3d/kit/stage.js`, text = await (await fetch(stage)).text(); if (text.includes('vendor/three.module.js')) return import(`${base}watch3d/vendor/three.module.js`);
+  const files = new Set([...text.matchAll(/(?:from|import)\s*["'](\.[^"']+)["']/g)].map((m) => new URL(m[1], stage).href)), all = [];
+  for (const f of files) all.push(...Object.values(await import(f)).filter((x) => typeof x === 'function'));
+  const typed = (name) => (f) => new RegExp(`this\\.type\\s*=\\s*["']${name}["']`).test(f), T = {}, know = { WebGLRenderTarget: (f) => /this\.isWebGLRenderTarget\s*=/.test(f), Quaternion: (f) => /this\.isQuaternion\s*=/.test(f), Vector3: (f) => f.prototype && f.prototype.isVector3 };
+  for (const name of ['Object3D', 'Mesh', 'PerspectiveCamera', 'SphereGeometry', 'MeshStandardMaterial', 'ShaderMaterial']) know[name] = typed(name);
+  for (const name in know) if (!(T[name] = all.find((f) => know[name](f)))) throw new Error(`${name} of three.js is in none of the bundles of ${stage}`);
+  return { ...T, FloatType: 1015, DoubleSide: 2 };
+}
+
 /** Runs in the page: puts the watch on the wrist in the studio and leaves window.measure(views) behind. */
-async function setUp(base, watch) {
+async function setUp(base, watch, threeOf) {
   document.head.innerHTML = '<style>html,body{margin:0;height:100%}#s{position:fixed;inset:0}</style>'; document.body.innerHTML = '<div id="s"></div>';
-  const T = await import(`${base}watch3d/vendor/three.module.js`), add = T.Object3D.prototype.add; let scene = null, renderer = null;
+  const T = await threeOf(base), add = T.Object3D.prototype.add; let scene = null, renderer = null;
   T.Object3D.prototype.add = function (...all) { if (this.isScene && all.some((o) => o && o.isDirectionalLight)) scene = this; return add.apply(this, all); };      // the stage hands out no scene
   const { mount } = await import(`${base}watch3d/kit/stage.js`);
   window.H = await mount(document.getElementById('s'), { watch, time: '10:08:30', date: '2026-12-30', glare: false, fullscreen: false }); H.stop();
@@ -49,7 +61,8 @@ async function setUp(base, watch) {
 /** The parts of a watch that glow, for each of the lights asked for ('night' is the night view off the wrist): [[light, part, how many times the brighter ball]]. */
 export async function glowing(page, base, watch, lights) {
   const FRONT = [[-25, 10], [18, 38]], ev = (x) => page.evaluate(x), found = [], by = {};
-  await page.goto(`${base}watch3d/kit/geo.js?${watch}`); await ev(`(${setUp})(${JSON.stringify(base)}, ${JSON.stringify(watch)})`);
+  await page.goto(`${base}watch3d/kit/stage.js?${watch}`);      // a page of the site with nothing in it
+  await ev(`(${setUp})(${JSON.stringify(base)}, ${JSON.stringify(watch)}, ${threeOf})`);
   for (const l of [null, ...lights]) {
     const off = l === 'night';
     await ev(`(async () => { await H.setNight(${off ? 1 : 0}, true); await H.setWrist(${off ? 'false' : 193}); ${off ? '' : `await H.setWristLook(${JSON.stringify({ seed: 'usual', shirt: 'none', scene: 'studio', lit: l })});`} })()`);

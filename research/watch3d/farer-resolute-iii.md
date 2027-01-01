@@ -8,7 +8,9 @@ where each came from.
 
 Farer's "Resolute III", the white-dial member of its Three Hand Series III (39 mm): Farer's headline for it is
 "WHITE OUT". Farer gives it no reference number of its own; its sixteen stock codes (W-RES-…) are one per strap.
-The back of the case is engraved F3HD4-101, the same on every Series III watch. Launched October 2025 (pre-order,
+The back of the case is engraved F3HD, the model's number, a dash and the watch's own number: owners' Resolutes read F3HD2-
+(a III and three IIs), a Venture III F3HD9-, two Alert IIIs F3HD10- [P, owners' photographs; the scheme is inferred, no page states it].
+Farer's own pictures show F3HD4-101 or F3HD0-101 on every model, which no owner's watch does. Launched October 2025 (pre-order,
 shipping 6 November 2025) [S: PynionTime], a month after the Series III's Alert, Venture and Aurora. £1,095 [S].
 Sold out on farer.com on the day of writing. Still the current generation: no Resolute IV exists [S: farer.com's
 collection page].
@@ -94,17 +96,32 @@ Farer states 45.0; lug figures are scaled by 1.02. Back picture: 990 px = 39 mm.
 
 ## Case back
 
-- Polished steel plate held by four slotted screws at r 18.9, 38° either side of the 12–6 axis, in ears that reach
+- Polished steel plate, one low dome from edge to window with no flat ring and no crease (Farer's straight picture
+  darkens evenly across it) [P], held by four slotted screws at r 18.9, 38° either side of the 12–6 axis, in ears that reach
   under the lug roots; plate edge r 17.4; sapphire window r 13.0 [P].
 - Engraved on a ring at r 15.55, cap 1.1, letter tops outward, reading clockwise seen from the back:
-  "F3HD4-101 • BRITISH DESIGN X SWISS MADE • SAPPHIRE GLASS • 316L ST/STL • 10ATM", the five parts centred at
+  "F3HD4-101 (on Farer's pictures; F3HD2- and its own number on the real watch) • BRITISH DESIGN X SWISS MADE • SAPPHIRE GLASS • 316L ST/STL • 10ATM", the five parts centred at
   about 66°, 128°, 206°, 266° and 299° clockwise from 12 as you look at the back; plain from about 306° round to
-  55° [P]. (A first reading of the code as F3HD0 was wrong: the press close-up shows a 4.)
+  55° [P]. (Both codes are on Farer's pictures: F3HD0 on the straight one, F3HD4 on the slanted one.)
 - Movement: La Joux-Perret G101 "soignée", automatic, 24 jewels, 28,800 vph, about 68 hours, no date [S]. 25.6 mm
   across [S: maker's data for the G100 family]. Seen through the back [P]: grey straight-brushed bridges with
   polished steel screws, the gold balance upper middle with its ruby and regulator, winding wheels to the left, and a
   half-disc rotor over the lower half, radially brushed, with a ring of frosted rectangles and copper-coloured print
   "FARER" and "24 TWENTY-FOUR JEWELS SWISS MADE"; three screws at its bearing. Tungsten rotor [S: Fratello].
+
+### Its heights (gathered 2026-12-31)
+
+- The G100 family is 4.45 mm high with its rotor and 25.6 across [S: La Joux-Perret]. The G101 is the same movement
+  without a date.
+- Rotor [S: La Joux-Perret's drawing G100.1143 of the oscillating mass]: 25.40 across, plate 0.48 thick, hub 0.58, rim
+  1.58, one piece of heavy metal (17.85 g/cm³). Farer's straight picture has the same outline [P].
+- The casing document MLJP-G100 V.07 asks for at least 0.40 mm of air behind the rotor [S].
+- The rotor's bearing sits in a shallow recess a little under the rotor's face and carries three plain slotted screws
+  [P: Farer's slanted picture and The Naked Watchmaker's teardown].
+- On Farer's slanted picture, with its camera solved from the back's four screws and the window's edge, the bearing
+  looks 1.04 under the glass's outer face; through 1.0 mm of sapphire that is about 1.45 true [P, the glass's thickness E].
+- No section or dimensioned drawing of the bridges, wheels, plate or balance was found. Their levels are estimates, by
+  eye on the slanted picture, inside the limits the figures above set [E]. They are listed in the watch's NOTES.md.
 
 ## Strap and buckle
 
@@ -119,5 +136,5 @@ Farer states 45.0; lug figures are scaled by 1.02. Back picture: 990 px = 39 mm.
 ## Estimates, in one list
 
 Every height in the stack except the 11.8 total; the crystal's wall and dome heights; the numerals' 0.45; the
-lugs' fall and thickness; the back's bevel and cone; strap thickness and lengths; buckle sizes; all movement
+lugs' fall and thickness; the back's bevel and dome; the movement's levels below its rotor; strap thickness and lengths; buckle sizes; all movement
 positions (read off one straight-on picture of the back).

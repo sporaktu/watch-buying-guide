@@ -55,7 +55,7 @@ await lib.run(async () => {
   await lib.withPage({ width: 1440, height: 900, tour: true }, async (page) => {
     const t = tools(page), { ev } = t;
     // 1. A first visit
-    await t.visit(`watch/${WATCH}/?seed=usual&${TIME}`);
+    await t.visit(`watch/${WATCH}/?wrist=0&seed=usual&${TIME}`);
     check(await t.stays(), 'a watch by itself has no tour');
     await t.key('w', 87); await t.worn();
     let early = false; for (const from = Date.now(); Date.now() - from < 20000 && !await ev(`!!document.querySelector('.tour')`); await lib.sleep(40)) { /* waiting */ }

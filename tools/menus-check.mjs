@@ -39,7 +39,7 @@ await lib.run(async () => {
       await page.send('Input.dispatchKeyEvent', { type: text.text ? 'keyDown' : 'rawKeyDown', key: k, windowsVirtualKeyCode: code, ...text });
       await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, windowsVirtualKeyCode: code }); await settle();
     };
-    const load = async (address, ready) => { await page.goto(base + address); const s = await page.waitForWatch(); check(s.ready, `${address} shows its watch${s.ready ? '' : `: ${s.why}`}`); await until(ready || `document.querySelector('.r-low [data-id="scene"]')?.offsetWidth`, 'the bar'); await settle(1500); };
+    const load = async (address, ready) => { await page.goto(base + address + (address.includes('?') ? '&' : '?') + 'wrist=0'); const s = await page.waitForWatch(); check(s.ready, `${address} shows its watch${s.ready ? '' : `: ${s.why}`}`); await until(ready || `document.querySelector('.r-low [data-id="scene"]')?.offsetWidth`, 'the bar'); await settle(1500); };
 
     // The menus of the single view: where each is, and the button that opens it.
     const MENUS = { configure: ['.watch-opts', '.r-low [data-id="configure"]'], scene: ['#roomScene', '.r-low [data-id="scene"]'], camera: ['#roomCamera', '.r-low [data-id="camera"]'], arm: ['.w3-wrist', '.r-low [data-id="wrist-set"]'], list: ['.wl', '.r-pick-b'] };
