@@ -39,6 +39,10 @@ The movement seen through the glass back stays the watch's own, `movement.js`. T
 range, with its finishing; the parts need every side and every hidden face, at ten times the corners. They are brought with the same loader as the movement
 ([watch3d-loading.md](watch3d-loading.md)).
 
+The crescent a domed crystal throws on the dial ([watch3d-wrist-view.md](watch3d-wrist-view.md)) needs the crystal over the dial. It fades out as the slider lifts the
+crystal and comes back as it closes, and there is none among the movement's parts or on the table. The shape of the crystal is read only from the whole watch, never while
+it lies apart.
+
 In one line the movement's parts are six times as long as they are wide, which leaves each of them small. `fold` in `kit/apart.js` puts them in one, two or three lines side
 by side, whichever lets the camera closest in a frame of that shape. On a phone that is three. How far each part goes along its line is `far` in the calibre's file.
 
@@ -53,4 +57,4 @@ Its hole and its two feet are from the calibre's casing sheet.
 
 - `node tools/apart-check.mjs`: plain node, a few seconds, on every pull request. The parts are the maker's list line by line, every shape is closed, no two stand in
   one another by more than 0.05 mm, the rotor weight turns free, and each part is there once in each layout with nothing over it. `--list` prints the list against the parts.
-- `node tools/apart-page-check.mjs <site-url> [<dir for pictures>]`: the page, with a real mouse and a finger.
+- `node tools/apart-page-check.mjs <site-url> [<dir for pictures>]`: the page, with a real mouse and a finger, and that the watch put together again looks as it did before.

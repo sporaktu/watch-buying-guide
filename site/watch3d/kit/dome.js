@@ -384,13 +384,14 @@ const sliced = (run, wanted, done) => soon(function slice() {
  *  ready: told when its shaders have been built, as a frame must then be drawn. size: the most cells a side of its table. */
 /** What the stage's key lamp does under a domed crystal in the watch-only view (kit/stage.js) and in the comparison (kit/bench.js): about as soft as
  *  the shadows it throws. The room's many small lamps and its windows add nothing: from all sides at once, what one takes from a place another gives back. */
-export const keyOnly = (key, since = 0) => [{ dir: key.position.clone().sub(key.target.position).toArray(), share: 1, wide: 4, much: Math.min(1, Math.max(0.01, (performance.now() - since) / FADE)) }, NONE, NONE];
+export const keyOnly = (key, since = 0, much = 1) => [{ dir: key.position.clone().sub(key.target.position).toArray(), share: 1, wide: 4, much: much * Math.min(1, Math.max(0.01, (performance.now() - since) / FADE)) }, NONE, NONE];
 const NONE = { dir: [0, 0, 1], share: 0, wide: 0 };
 export const CASE = 384;      // cells a side for that lamp: it never moves against the watch, so its table is made once
 
 /** gently: a lamp's first table under a glass is made in slices of a few milliseconds, and what it does then comes in slowly: the view that opens is not held for it.
- *  domes: only what a domed crystal does, and nothing for a magnifier on a flat one. */
-export function makeDome({ renderer, scene, camera, frozen, ready, size = SIZE, gently = false, domes = false }) {
+ *  domes: only what a domed crystal does, and nothing for a magnifier on a flat one.
+ *  whole(): whether the crystal is where it belongs, over the dial. It is never read while it is not. */
+export function makeDome({ renderer, scene, camera, frozen, ready, size = SIZE, gently = false, domes = false, whole = () => true }) {
   const given = blank(), { domeMap, domeFrom, domeSize, domeLamp } = given, inv = new THREE.Matrix4(), v = new THREE.Vector3();
   let half = null, across = 0, group = null, glass, under = null, ties = new Map(), on = false, building = null, cost = 0, last = 0, has = ['', '', ''], tables = [null, null, null], coming = ['', '', ''], born = [0, 0, 0], come = false, rising = 0;
   const long = (m) => !!m.defines && 'DOME_LENS' in m.defines;
@@ -412,7 +413,7 @@ export function makeDome({ renderer, scene, camera, frozen, ready, size = SIZE, 
     return found;
   }
   /** Reads the crystal and finds what lies under it. */
-  function study() { if (!group || glass !== undefined) return; glass = read(group); if (domes && glass && glass.flat) glass = null; if (glass) { under = find(); ties = new Map([...under.keys()].map((m) => [m, null])); } }
+  function study() { if (!group || glass !== undefined || !whole()) return; glass = read(group); if (domes && glass && glass.flat) glass = null; if (glass) { under = find(); ties = new Map([...under.keys()].map((m) => [m, null])); } }
   const lengthen = (m, [o, i]) => { if (long(m)) return; m.defines = { ...m.defines, DOME_LENS: '' }; m.needsUpdate = true; compile(o, i, m); };
   /** The longer shaders, each built on a stand-in for its material while the picture goes on (as in kit/sharp.js). */
   function build() {
@@ -476,6 +477,8 @@ export function makeDome({ renderer, scene, camera, frozen, ready, size = SIZE, 
         });
       });
     },
+    /** Instead of before(), while the crystal is off the dial: nothing of it is seen, and all is kept for when it is back. */
+    rest() { for (const w of domeLamp.value) w.w = 0; },
     /** Before every frame. lamps: the stage's three in their order, each { dir, share, wide }: the way to it in the scene, how strong it
      *  is, and how many degrees across; or null in a light that is too soft or too even for any of this. */
     before(lamps, passing) {
