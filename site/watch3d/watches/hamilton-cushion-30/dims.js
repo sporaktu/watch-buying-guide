@@ -24,5 +24,11 @@ export const D = {
   windowR: 10.15, screwAt: [9.75, 9.75],                             // [R]
 };
 
-export const size = sizeOf({ D, over: { across: 30, lugToLug: 34, thick: 8.1, gap: 16 } });
+/** What its strap has of its own (families/hamilton-cushion/band.js): the same wrist, from bars that stand closer together. [R] [E] */
+const STRAP = {
+  half: 84.9, uP: 78.3, long: 117, first: 47.8,
+  shape: [[0, -30], [5, -30], [11, -41], [17, -60], [23, -77], [29, -88], [36, -91], [42, -96], [48, -107], [54, -126], [60, -147], [66, -163], [72, -173], [78, -178], [84.9, -180]],
+};
+
+export const size = sizeOf({ D, over: { across: 30, lugToLug: 34, thick: 8.1, gap: 16 }, band: { STRAP } });
 export const checkDims = size.checkDims;
