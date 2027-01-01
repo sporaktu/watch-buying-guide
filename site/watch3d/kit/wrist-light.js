@@ -14,8 +14,8 @@ import * as THREE from '../vendor/three.module.js';
 
 const D = Math.PI / 180;
 
-/** The conditions, by the word the address has for each (?lit=). `day` and `dusk` are the two a room opens in and goes
- *  between with N, and most rooms have figures of their own for them (`lit` in wrist.js). The address says neither by name: nothing for the first, ?night=1 for the second.
+/** The conditions, by the word the address has for each (?lit=). `day` is the one most rooms open in, and goes unsaid; `dusk` is evening with the lamps lit. Most
+ *  rooms have figures of their own for the two (`lit` in wrist.js). N goes to NIGHT (below) and back.
  *    said     its name in a few words; word: on its button
  *    sun      where the light stands: [how high, which way], in degrees; which way: 0 straight ahead of the wearer, 90 to the right,
  *             180 behind. moves: what of it the reader can move ('sun', 'moon', 'lamp', 'way': only which way), or nothing
@@ -70,22 +70,32 @@ const has = (list, k) => Object.prototype.hasOwnProperty.call(list, k), hold = (
 /** How far each can be moved. since: minutes since the lume was last in the light. */
 export const RANGE = { high: [3, 86], way: [-180, 180], bright: [-100, 100], warm: [-100, 100], since: [0, 600] };
 
-/** The light in `asked` (?lit=, ?sun=, ?bright=, ?warm=), or `now`'s where it asks for none that is offered in the scene. lit '': the room's own day or evening. */
+/** The light N goes to out of any other, and out of it back to that one; ?night=1 in the address. By a full moon lume glows at nearly its strongest and the arm, the
+ *  watch and the place are still there to be seen: under a new moon only the lume is, and by blue hour it hardly glows. Every scene has it. */
+export const NIGHT = 'moon';
+/** The light in `asked` (?lit=, ?sun=, ?bright=, ?warm=, ?night=), or `now`'s where it asks for none. One the scene has not got gives way to the scene's day, and evening to
+ *  the scene's own evening. night: true or '1' for NIGHT, anything else said for the light before it. under: while it is NIGHT, the light to come back to, as it was left;
+ *  ?lit= beside ?night=1 is that one, and the rest of the words are the night's. */
 export function lightOf(asked, now, scene) {
-  const a = asked || {}, offered = (k) => has(LIGHTS, k) && !!LIGHTS[k].key && scene.lights.includes(k), said = a.lit !== null && a.lit !== undefined;
-  const lit = (said ? offered(a.lit) && a.lit : offered(now.lit) && now.lit) || (scene.own ? scene.own[0] : ''), same = lit === now.lit;
-  const number = (v, r, was) => { if (v === 'usual') return 0; const n = v === null || v === undefined || v === '' ? NaN : Number(v); return Number.isFinite(n) ? Math.round(hold(n, ...r)) : was; };
-  let sun = same && a.sun === undefined ? now.sun : null;
-  if (lit && (typeof a.sun === 'string' || Array.isArray(a.sun))) {
+  const a = asked || {}, said = a.lit !== null && a.lit !== undefined, was = now.lit === NIGHT ? now.under || FIRST : now;
+  const offered = (k) => has(LIGHTS, k) && !!LIGHTS[k].key && scene.lights.includes(k), here = (k) => (offered(k) ? k : scene.own[k === 'dusk' ? 1 : 0]);
+  const night = offered(NIGHT) && (a.night !== null && a.night !== undefined ? a.night === true || a.night === '1' : (said ? a.lit : now.lit) === NIGHT);
+  const by = here(said && a.lit !== NIGHT ? a.lit : was.lit), day = by === was.lit ? was : { ...FIRST, lit: by }, lit = night ? NIGHT : by;
+  const number = (v, r, n_) => { if (v === 'usual') return 0; const n = v === null || v === undefined || v === '' ? NaN : Number(v); return Number.isFinite(n) ? Math.round(hold(n, ...r)) : n_; };
+  const usual = !night ? day : now.lit === NIGHT ? now : FIRST;      // another light begins as it is meant
+  let sun = a.sun === undefined ? usual.sun : null;
+  if (typeof a.sun === 'string' || Array.isArray(a.sun)) {
     const [h, w] = (Array.isArray(a.sun) ? a.sun : a.sun.split(',')).map(Number), m = LIGHTS[lit].moves;
     if (m === 'since') sun = Number.isFinite(h) ? [Math.round(hold(h, ...RANGE.since)), 0] : null;
     else if (m && Number.isFinite(h) && Number.isFinite(w)) sun = [Math.round(hold(h, ...RANGE.high)), Math.round(hold(w, ...RANGE.way))];
   }
-  const usual = same ? now : FIRST;      // another light begins as it is meant
-  return { lit, sun, bright: number(a.bright, RANGE.bright, usual.bright), warm: number(a.warm, RANGE.warm, usual.warm) };
+  return { lit, sun, bright: number(a.bright, RANGE.bright, usual.bright), warm: number(a.warm, RANGE.warm, usual.warm), under: night ? { lit: day.lit, sun: day.sun, bright: day.bright, warm: day.warm } : null };
 }
 /** The same as the address has it: only what is not usual. */
-export const inWords = (l) => ({ ...(l.lit && l.lit !== 'day' && l.lit !== 'dusk' ? { lit: l.lit } : {}), ...(l.sun ? { sun: LIGHTS[l.lit].moves === 'since' ? String(l.sun[0]) : l.sun.join(',') } : {}), ...(l.bright ? { bright: String(l.bright) } : {}), ...(l.warm ? { warm: String(l.warm) } : {}) });
+export const inWords = (l) => {
+  const night = l.lit === NIGHT, lit = night ? l.under && l.under.lit : l.lit;
+  return { ...(night ? { night: '1' } : {}), ...(lit && lit !== 'day' ? { lit } : {}), ...(l.sun ? { sun: LIGHTS[l.lit].moves === 'since' ? String(l.sun[0]) : l.sun.join(',') } : {}), ...(l.bright ? { bright: String(l.bright) } : {}), ...(l.warm ? { warm: String(l.warm) } : {}) };
+};
 
 /** The way to a light that stands h degrees high and w degrees round, in the room's axes (x right, y ahead, z up). */
 export const wayTo = ([h, w]) => [Math.sin(w * D) * Math.cos(h * D), Math.cos(w * D) * Math.cos(h * D), Math.sin(h * D)];

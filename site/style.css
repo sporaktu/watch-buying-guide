@@ -843,6 +843,8 @@ html:has(.wl.sheet){overflow:hidden}
 .w3-lights-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));margin:4px -4px 6px -8px}
 .w3-lights-keys button{position:relative;height:34px;padding:0 4px 0 8px;border:0;border-radius:0;background:none;color:var(--muted);font:inherit;text-align:left;white-space:nowrap;cursor:pointer}
 .w3-lights-keys button:hover{color:var(--ink)}
+.w3-lights-keys kbd{margin-left:6px;font:400 12px/1 var(--font);opacity:.65}
+@media (hover:none){.w3-lights-keys kbd{display:none}}
 .w3-lights-keys button[aria-pressed="true"]{color:var(--ink)}
 .w3-lights-keys button[aria-pressed="true"]::before{content:"";position:absolute;left:0;top:50%;width:3px;height:16px;margin-top:-8px;background:currentColor}
 .w3-lights-row{display:flex;align-items:center;height:40px}

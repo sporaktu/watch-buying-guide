@@ -25,7 +25,7 @@ import { makeGarden } from './wrist-garden.js';
 import { makeOffice } from './wrist-office.js';
 import { makeLightPanel } from './light-panel.js';
 import { makeDome } from './dome.js';
-import { LIGHTS, FIRST as PLAIN, lightOf, inWords, resolve, warmth, brighter, lumeAfter, makeEye } from './wrist-light.js';
+import { LIGHTS, NIGHT, FIRST as PLAIN, lightOf, inWords, resolve, warmth, brighter, lumeAfter, makeEye } from './wrist-light.js';
 import { open as opened, palmMap, PALM } from './wrist-open.js';
 import { layIn, LIES, SHEET } from './wrist-palm.js';
 import { openAhead, gripAhead, plainAhead, PALM_SEED, SKIN_SEED, HAIR_SEED } from './wrist-ahead.js';
@@ -60,7 +60,7 @@ export const NAMES = Object.keys(STOPS);
 const CLOSE = { tall: 0.208, wide: 0.269 }, FILLS = 0.92;
 
 /** The rooms, by the word the address has for each (?scene=). The first is the one the view opens in. lights: which of wrist-light.js there are in it;
- *  own: the two of them that are its day and its evening, the first the one it opens in; lit: what is different about one of them here, such as which way the sun comes in. */
+ *  own: the two of them that are its day and its evening, the first the one it opens in, the second what an evening in another scene becomes here; lit: what is different about one of them here, such as which way the sun comes in. */
 const ALL = ['day', 'dusk', 'desk', 'office', 'window', 'sun', 'overcast', 'shade', 'golden', 'blue', 'moon', 'dark', 'street', 'candle'];
 const COFFEE = { own: ['day', 'dusk'],
     lights: ['day', 'dusk', 'window', 'overcast', 'golden', 'blue', 'moon', 'dark', 'desk', 'candle'], lit: { day: { sun: [48, -62], key: [1.45, 0xfff7ea, 3.5, 1], lens: 22, pane: [25, 19, 6], rim: { at: [40, 120], share: 0.14, color: 0xffd9ae }, back: { at: [-9, 82], share: 0.10, color: 0xffcf96 }, mirror: 1.4, room: { day: [0.50, 0.49, 0.48], dusk: [0, 0, 0], sun: 1.4 } }, dusk: { sun: [48, -50], key: [1.38, 0xffebc6, 3.5, 1], lens: 12, pane: [12, 0, 8], hung: 1.5, rim: { at: [21, 109], share: 0.10, color: 0xffd9b0 }, mirror: 1.8, room: { day: [0, 0, 0], dusk: [1.10, 1.26, 1.42], sun: 0 } }, window: { pane: [50, 42, 3] }, overcast: { sun: [48, -62], key: [0.34, 0xf3f7ff, 6, 0.5], lens: 22, pane: [25, 19, 3.5] }, golden: { room: { day: [0.60, 0.51, 0.385], dusk: [0.7, 0.66, 0.62], sun: 0 } }, blue: { sun: [48, -62], lens: 22, pane: [25, 19, 0.6] }, moon: { sun: [50, -60] }, dark: { sun: [48, -62] }, desk: { pane: [8, 0, 12], hung: 0.6 }, candle: { pane: [3, 0, 14], hung: 0.5 } } };
@@ -76,7 +76,7 @@ export const SCENES = {
   garden: { name: 'Garden path', said: 'Garden', make: makeGarden, own: ['sun', 'blue'],
     lights: ['sun', 'overcast', 'shade', 'golden', 'blue', 'moon', 'dark', 'street'], lit: { shade: { beyond: [2.1, 2.0, 1.75] }, blue: { lamps: 0.55, open: { zen: [0.050, 0.092, 0.185], hor: [0.125, 0.172, 0.262], ground: [0.036, 0.043, 0.060], glow: [0.10, 0.062, 0.046, 10] } }, street: { lamps: 1 } } },
   office: { name: 'Office', said: 'Office', make: makeOffice, own: ['office', 'desk'],
-    lights: ['office', 'window', 'desk', 'blue', 'dark'], lit: { office: { beyond: [1.75, 1.95, 2.15], lamps: 0.75 }, window: { beyond: [2.9, 3.1, 3.3], lamps: 0.55 }, desk: { beyond: [0.020, 0.026, 0.044], lamps: 0.42 }, blue: { beyond: [0.20, 0.27, 0.42], lamps: 0.16 }, dark: { beyond: [0.0016, 0.0019, 0.0027] } } },
+    lights: ['office', 'window', 'desk', 'blue', 'moon', 'dark'], lit: { office: { beyond: [1.75, 1.95, 2.15], lamps: 0.75 }, window: { beyond: [2.9, 3.1, 3.3], lamps: 0.55 }, desk: { beyond: [0.020, 0.026, 0.044], lamps: 0.42 }, blue: { beyond: [0.20, 0.27, 0.42], lamps: 0.16 }, moon: { sun: [36, -78], beyond: [0.050, 0.060, 0.082] }, dark: { beyond: [0.0016, 0.0019, 0.0027] } } },
 };
 export const sceneOf = (asked, now = 'kyoto') => (asked && Object.prototype.hasOwnProperty.call(SCENES, asked.scene) ? asked.scene : now);
 
@@ -1598,8 +1598,8 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     /** After the camera has been kept out of the arm and the watch: that was no zoom. */
     stands(target) { stood = camera.position.distanceTo(target); sat.copy(camera.position); got.copy(sat).sub(target).normalize(); },
     get on() { return on; }, get mm() { return mm; }, get stop() { return stop; }, get look() { return look; }, setLook, ready, fetched,
-    /** The two lights that are day and night in a scene that has none of its own, or null. */
-    own(name = look.scene) { return (SCENES[name] || {}).own || null; },
+    /** Whether it is the light the N key goes to. */
+    get night() { return look.lit === NIGHT; },
     /** What of the light has changed since this was last asked: 'anew' (the stage's lamps, the watch's dressing, the night), 'lamps' or ''. */
     turned() { const t = turned; turned = ''; return t; },
     /** What must be fetched before another scene can be shown, as a promise, or null: until then the one there stays. */

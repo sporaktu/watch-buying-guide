@@ -99,7 +99,7 @@ await lib.run(async () => {
       await ev(`document.getElementById('blank').remove()`); least.sort((a, b) => a[0] - b[0]);
       check(least[0][0] >= 4.5, `${where}: the least contrast in the bar is ${least[0][0].toFixed(1)} to 1 (${least[0][1]}), of ${least.length} buttons`);
     };
-    const night = async (yes) => { if (await ev(`document.querySelector('#roomScene [data-hour] [aria-pressed="true"], #roomScene [data-section="stage-light"] [aria-pressed="true"]')?.textContent.trim().startsWith('Night')`) !== yes) { await key('n'); await settle(1500); } };
+    const night = async (yes) => { if (await ev(`document.querySelector('#roomScene [data-hour] [aria-pressed="true"], #roomScene [data-section="stage-light"] [aria-pressed="true"]')?.getAttribute('aria-keyshortcuts') === 'N'`) !== yes) { await key('n'); await settle(1500); } };
 
     if (does('desktop')) {
       await load(`watch/${WATCH}/?${TIME}`); const own = ['configure', 'scene', 'camera', 'list'];

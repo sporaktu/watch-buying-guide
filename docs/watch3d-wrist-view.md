@@ -25,7 +25,8 @@ looks like its broken and the fingers are one stuck together mass", which is why
 | `&from=cuff` | The camera stop beside a cuff and the watch under it, from the thumb's side |
 | `&from=hand`, `&from=handback` | The watch off the wrist, lying in the open hand: dial up, or turned over. See In the hand |
 | `&scene=kyoto`, `&scene=latte`, `&scene=beach`, `&scene=garden`, `&scene=office`, `&scene=studio`, `&scene=stone` | The room round the wearer: a coffee shop in an old Kyoto townhouse (the first), the same with a cup of latte in the hand that wears the watch, the beach home, a garden path, an office desk, or a photographer's plain backdrop in charcoal or in stone |
-| `&lit=desk`, `office`, `window`, `sun`, `overcast`, `shade`, `golden`, `blue`, `moon`, `dark`, `street`, `candle` | The light. Left out, it is the scene's own day, or with `&night=1` its own evening. A light the scene has not got is passed over. See The light |
+| `&lit=dusk`, `desk`, `office`, `window`, `sun`, `overcast`, `shade`, `golden`, `blue`, `moon`, `dark`, `street`, `candle` | The light; `dusk` is evening. Left out, it is the scene's own day. A light the scene has not got is passed over. See The light |
+| `&night=1` | Night, which is the full moon: the light the N key goes to. `&lit=` beside it is the light N goes back to. `&lit=moon` opens the same and is written as `&night=1` |
 | `&sun=42,-18` | With `&lit=`: where the sun, the moon or the lamp stands, in degrees: how high, and which way (0 straight ahead, 90 to the right, 180 behind). Left out, it is where that light is best. With `&lit=dark` it is one number, the minutes since the lume was last in the light |
 | `&bright=-100` to `&bright=100`, `&warm=-100` to `&warm=100` | How much brighter or darker, warmer or cooler than the light is by itself. 50 is one stop. 0 goes unsaid |
 | `&skin=1` to `&skin=6` | The skin tone, very pale to deep brown. 1 is the owner's own and the first |
@@ -164,7 +165,7 @@ the thumb is a little shallow and has a low ridge in it, and the hold is one hol
 ## The Scene menu
 
 Scene, on the line along the foot (or S), has all there is of the room and the light: the rooms, on the wrist only, and Day or
-Night. Night on the wrist is the scene's own evening; it is one state with the N key. Wrist settings has only what is about the person.
+Night. On the wrist the lights take the place of those two, and N goes to the full moon and back (The light, below). Wrist settings has only what is about the person.
 The menu is `sides.scene` in `site/js/room.js`. What it holds besides day and night comes from the stage:
 
     addSceneSection({ id, name, el, shown })      // in kit/stage.js, given to makeWrist(), and on the handle mount() returns
@@ -192,7 +193,7 @@ The first time a visitor has a watch on the wrist, three short cards show how to
 |---|---|---|
 | Change the watch | the picker along the top, and Configure when it is in sight | the arrows, the list, Random, and this watch's versions |
 | Change the arm | Wrist settings | size, skin, sleeve and band; with a random arm, that Save this arm keeps it |
-| Change the room | Scene | the room, and day or evening; then how to look around and zoom |
+| Change the room | Scene | the room, and the light, from day to moonlight; then how to look around and zoom |
 
 - It opens no menu and dims nothing. The page works as ever under it. A menu or full screen puts it aside, and closing the step's own menu brings the next step. Opening Scene at the last step ends it.
 - A button with no room on the line is in More, so the step points at More and says so.
@@ -580,8 +581,14 @@ else to really show off in the real world."
 
 `LIGHTS` in `wrist-light.js` lists the conditions, as numbers. A light is no room and builds nothing: the watch, the arm and the room stay as they are, and
 the lamps, the room's shader and one map are given other figures. Each scene says in `SCENES` which lights make sense in it (`lights`),
-which two are its day and its evening (`own`: the first is the one it opens in, and N goes between them), and may put its own figures over a light's (`lit`), for a window that faces
-another way. The studio offers all of them. `day` and `dusk` are not in the address by name: nothing said is day, and `?night=1` is evening.
+which two are its day and its evening (`own`: the first is the one it opens in, the second what evening in another scene becomes here), and may put its own figures over a light's (`lit`), for a window that faces
+another way. The studio offers all of them. Two are not in the address by name: nothing said is day, and `?night=1` is the full moon.
+
+**Night.** The owner's words, asked what evening should be: "Lamp-lit room, faint lume; the N key goes to a dark light with the glow." So Evening is a light like the others,
+and N goes to `NIGHT` in `wrist-light.js`, the full moon, out of any light in any scene, and back to that light as it was left (`under` in `lightOf`). The full moon, because
+lume glows there at three quarters of its strength and more, and the arm, the watch and the place can still be seen. By a new moon the lume is stronger, but it is all there is, and the picture could be
+of any watch anywhere; by blue hour lume hardly shows. Every scene must have `moon` among its lights. Night goes with the watch: to another scene, off the wrist into the
+view of the watch alone, whose night is what it always was, and back. Evening stays on the wrist, for off it there is none.
 
 **Light adds up.** A room is written with a day and a dusk. For every light its shader is used twice (`lightly`): what comes in at the
 windows, what its own lamps give, and the sun's patches on the floor, each weighed and coloured (`room: { day, dusk, sun }`) and added.
@@ -614,10 +621,11 @@ dark the shadow: almost none under cloud, sharp in the sun. A low sun loses stre
 
 **The control** is `makeLightPanel` in `light-panel.js`: one block that takes the state it shows and a way to ask for another. On the wrist it is the Scene
 menu's Light section (`addSceneSection`, id `light`); on a page without that menu it stands at the end of Wrist settings.
-While a slider moves, the lamps, the shadows and the room follow at once, and the map the steel mirrors when it is let go. N goes between
-the scene's own day and evening, out of any light.
+While a slider moves, the lamps, the shadows and the room follow at once, and the map the steel mirrors when it is let go. The button for
+the full moon has the N beside it, where there is a keyboard.
 
-`tools/light-check.mjs` opens every light in every scene, reads the address back, and tries words that mean nothing. It also stands
+`tools/light-check.mjs` opens every light in every scene, reads the address back, and tries words that mean nothing. It presses N in every scene and out of several lights, and
+fails unless that is the full moon with the lume glowing, the lume hardly shows by evening, and the next N brings back the light before. It also stands
 a white and a polished ball beside eight watches that bring light of their own (`tools/watch-glow.mjs`) and fails when a part is over three times as bright as both in the
 dark, or when by evening or at blue hour the watch's metal keeps clearly more of its daylight than the white ball does. For another watch:
 `node tools/light-check.mjs <site-url> <watch id>`.
