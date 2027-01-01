@@ -49,8 +49,8 @@ None.
 
 ## Behaviour
 
-The hands follow the reader's clock; the small seconds step six times a second (21,600 an hour), and the balance swings at that rate. A press on
-the back or the movement spins the micro-rotor, one way and then the other. Nothing moves by itself when the clock is pinned.
+The hands follow the reader's clock; the small seconds step six times a second (21,600 an hour), and the balance swings at that rate. The
+micro-rotor follows a drag, falls back as the watch turns, and can be parked or taken off (docs/watch3d-rotor.md). Nothing moves by itself when the clock is pinned.
 
 ## Lume
 
@@ -77,13 +77,42 @@ None on the watch, none in the model.
 ## Estimates
 
 - Heights inside the head: dial face 3.42, applied parts' tops 3.56, flange 3.86, glass underside 4.27 mm; each could be 0.2 off.
-- The movement: the plates' heights inside the maker's 2.23 mm, the wheels' tooth counts, the balance's swing (4.6 rad each way), and the
-  hairspring's turns (14) and colour (steel grey). No picture shows the last two.
+- The movement: the levels marked [E] under "The movement's heights", the teeth of the wheels not named there, the balance's swing (4.6 rad each
+  way), and the hairspring's turns (12).
 - The clasp's inside: the blades' thickness (0.62) and their wave, the groove's depth (0.42), the engraving's depth (0.06). Its layout was
   read off the blue sister, 103431.
 - The drape: the loop is 63 by 45 mm outside, a wrist of about 17 cm. Nine links a half, as on Bulgari's own pictures; full-size bracelets in
   press photographs show about thirteen.
 - The small seconds' height above the dial, the screws' depth, the hands' slope (7 degrees).
+
+## The movement's heights
+
+Rebuilt on 1 January 2027: until then every height was a guess, the rotor was a thin plate with a hub that stood up over it, and nothing shaded.
+
+Heights are in mm from the bridges' face, which lies 0.79 under the glass; less is deeper. [M] is measured on slanted photographs of real watches
+(Fratello, Monochrome, three of aBlogtoWatch), their cameras solved from the screws and stones of the maker's straight back picture; good to about 0.15.
+
+| part | height | |
+|---|---|---|
+| balance bridge's face | 0 | [M] |
+| rotor's face, flat from the hollow to the edge | -0.13 | [M] |
+| bottom of the rotor's hollow: a thin turned plate with a pointed ear on each side, and the bearing's screw | -0.83, -0.92 | [M] |
+| rotor's underside | -1.13 | [E] |
+| toothed ring under that plate | -1.33 | [M], weak |
+| winding wheel beside it | -1.5 | [M] |
+| floor of the rotor's recess | -1.73 | [M] two ways: its stones' place, and the wall's mirror image in it; good to 0.2 |
+| wheels in the gaps, top and third | -0.45, -0.65 | [M], good to 0.2 |
+| balance: rim's top, arms | -0.73, -0.89 | [M] |
+| hairspring, between the balance and its bridge | -0.56 | place [M], height [E] |
+| pallets' bridge, escape wheel, main plate, floor under the balance | -1.21, -1.33, -1.5, -1.95 | [E] |
+
+- Teeth counted on the maker's picture: ring on the rotor's hub 56, winding wheel 45, top wheel 42, third wheel 51, crown wheel 28.
+- The bearing: seven balls with a light cage between them, and the bite out of the winding wheel's cap, both as on the maker's picture.
+- Found on the slanted pictures, where the rotor stands elsewhere: a third stone in the recess's floor, and a window in that floor over a gilt wheel. The
+  wheel's spokes, five, are an estimate.
+- The low ring the bearing is screwed to shows only with the rotor taken off, and is an estimate.
+- The shade under the rotor, in the recess and in the gaps is `kit/movement-shade.js`; it follows the rotor.
+- `userData.inside` on the back's glass holds four points of the wrist view's fit where the old rotor's edge set them, so that the watch lies there as before.
 
 ## Known faults
 
@@ -100,8 +129,8 @@ The clasp does not open, the crown does not turn or pull, and links cannot be ad
 
 ## Measures
 
-2,426 lines in 17 JavaScript files; 238,755 triangles, 100 draw calls, 7 textures by day. By part (triangles, draw calls): case 19,184, 8;
-bezel 20,128, 7; dial 13,588, 6; hands 4,512, 8; back 16,511, 8; movement 105,054, 44; bracelet 41,988, 7; clasp 17,790, 12. The page shows the
+The movement has 91,442 triangles in 43 meshes (105,054 in 44 before its rebuild). By part (triangles, draw calls): case 19,184, 8;
+bezel 20,128, 7; dial 13,588, 6; hands 4,512, 8; back 16,511, 8; movement 91,442, 43; bracelet 41,988, 7; clasp 17,790, 12. The page shows the
 watch after 1.5 s here.
 
 ## Checks run on the finished watch
@@ -111,7 +140,7 @@ Headless Chromium on ANGLE, NVIDIA GeForce RTX 5090, 1440 x 900, clock at 10:08:
 - strict six views, by day and with `night=1`: exit 0, 0 warnings; the strict run fails, exit 1, when a dimension is broken on purpose;
 - loop check: PASS at the kit's own limits (ripple 0.062, step 0.042); it fails with `segments=3`; `checkDims()` holds;
 - no polished face near black (the wall behind each link's tongue counts as a gap), in the six views, in the display case and in the studio light;
-- behaviour: the hands at four pinned times, the pinned rotor still, six steps a second, a press on the back turns the rotor and it runs down;
+- behaviour: the hands at four pinned times, the pinned rotor still, six steps a second, the rotor turns and runs down;
 - the wrist view from its four stops, and the W key; the random pick and the watch lists (`tools/random-pick-check.mjs`);
 - the flat dial with and without WebGL (software renderer), the page's console by day and at night: no messages;
 - the GMT-Master II unchanged (736,705 triangles, 253 draw calls); nothing under `kit/` or `tools/` touched;

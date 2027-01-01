@@ -59,7 +59,7 @@ export const spokeGaps = (n, r0, r1, w, phase, q) => Array.from({ length: n }, (
   return trace(at(r1, a0 + d1, q), arc(...AXIS, r1, a0 + d1 + e, a1 - d1 - e), at(r1, a1 - d1, q), at(r0, a1 - d0), arc(...AXIS, r0, a1 - d0 - 3, a0 + d0 + 3), at(r0, a0 + d0));
 });
 /** Lower parts of the main plate that stand up into view. */
-export const LEDGE = trace(arc(...ROTOR.at, 177, 73, 38), rim(26, 44), arc(1130, 545, 30, 128, 210));
+export const LEDGE = trace(arc(...ROTOR.at, 168, 73, 38), rim(26, 44), arc(1130, 545, 30, 128, 210));
 export const FEET = [trace(rim(200, 214), [470, 1020, 6], [482, 985, 8], [478, 962, 4], [446, 958, 4]), trace(rim(-124, -108), [650, 1175], [640, 1132, 4], [612, 1134, 10], [590, 1140, 4])];
 
 // ---- stones [x, y, radius of the stone, radius of the sink]. flat: a broad flat cap; cup: a small one with its pivot in an oil cup
@@ -68,7 +68,8 @@ export const CUP = [[883, 466, 8.5, 10.5], [952, 478, 8, 10], [1022, 494, 8, 10]
   [812, 907, 11, 13], [960, 950, 13, 15.5], [807, 1013, 13.5, 15], [922, 1076, 13.5, 15], [717, 1042, 10, 12]];
 export const CASERING = [412, 419, 424, 430.7];      // the dark ring that lies over the plates' edge: its inner edge, two steps, its outer edge
 export const RINGSTONE = [688, 621, 13, 15.5];      // a stone round the barrel's bright arbor
-export const DEEP = [[1114, 608, 12.5, 14.5], [914, 692, 12.5, 14.5]];   // let into the floor of the rotor's recess
+// let into the floor of the rotor's recess. The third is under the rotor on this picture; slanted ones with the rotor elsewhere show it
+export const DEEP = [[1114, 608, 12.5, 14.5], [914, 692, 12.5, 14.5], [1075, 893.5, 12.5, 14.5]];
 // ---- screws [x, y, radius of the sink, slot in degrees]
 export const SCREWS = [[757.5, 407, 20.5, 62], [822.5, 408, 20.5, 0], [886, 562, 21, -10], [897, 623, 21, -18], [1076, 511, 21, -12], [413, 727, 21, -5], [478, 866, 21, -68], [682, 883, 21, 32],
   [1163, 977, 21, -42], [1097, 1070, 21, -2], [998, 1139, 21, -75], [740, 1133, 21, 75], [1068, 940, 11.5, 50], [1197, 886, 12, 40]];
@@ -77,16 +78,16 @@ export const POSTS = [[543, 574, 12.5], [563, 686, 12.5], [599, 754, 11.5], [541
 export const PINS = [[572, 556, 4], [894, 420, 6], [907, 405, 6], [912, 434, 7], [816, 504, 6], [1016, 559, 6], [1043, 549, 5.5], [1063, 550, 6], [1082, 552, 6], [1014, 1042, 6]];
 export const HOLES = [{ at: [893, 931], r: 20 }, { at: [981, 1020], r: 12.5 }, { at: [984, 561], r: 10 }, { at: [595, 567], r: 15.5 }];   // openings on wheels and screws below
 
-// ---- wheels under the bridges: tip radius, teeth, top and thickness (mm under the bridges' faces)
+// ---- wheels under the bridges: tip radius, teeth, top and thickness (mm under the bridges' faces). Teeth of top, third and crown are counted on the picture
 export const WHEELS = {
   second: { at: SECOND, r: 94, teeth: 92, rim: 17, spokes: 5, phase: 14, z: 0.68, h: 0.16, key: 'gilt' },
   fourth: { at: FOURTH, r: 85, teeth: 96, rim: 9, spokes: 5, phase: 186, z: 0.68, h: 0.13, key: 'gilt' },
-  third: { at: THIRD, r: 49, teeth: 56, rim: 12, spokes: 0, phase: 0, z: 0.68, h: 0.16, key: 'gilt' },
-  top: { at: TOP, r: 67, teeth: 66, rim: 20, spokes: 0, phase: 0, z: 0.68, h: 0.2, key: 'gilt' },
-  crown: { at: CROWN, r: 48.5, teeth: 36, rim: 12, spokes: 0, phase: 2, z: 0.68, h: 0.2, key: 'steel' },
+  third: { at: THIRD, r: 49, teeth: 51, rim: 12, spokes: 0, phase: 0, z: 0.65, h: 0.16, key: 'gilt' },
+  top: { at: TOP, r: 67, teeth: 42, rim: 20, spokes: 0, phase: 0, z: 0.45, h: 0.15, key: 'gilt' },
+  crown: { at: CROWN, r: 48.5, teeth: 28, rim: 12, spokes: 0, phase: 2, z: 0.68, h: 0.2, key: 'steel' },
   barrel: { at: [688, 621], r: 181, teeth: 120, rim: 20, spokes: 0, phase: 0, z: 0.95, h: 0.25, key: 'steel' },
   left: { at: [812, 907], r: 96, teeth: 90, rim: 30, spokes: 0, phase: 0, z: 0.94, h: 0.14, key: 'gilt' },
-  right: { at: [943, 950], r: 62, teeth: 60, rim: 30, spokes: 0, phase: 0, z: 0.7, h: 0.1, key: 'gilt' },
+  right: { at: [960, 950], r: 84, teeth: 80, rim: 13, spokes: 5, phase: 62, z: 1.52, h: 0.14, key: 'gilt' },   // seen through the window in the recess's floor, on the slanted pictures
   date: { at: [1003, 552], r: 22, teeth: 26, rim: 6, spokes: 0, phase: 0, z: 0.7, h: 0.14, key: 'gilt' },
 };
 export const ESCAPE = { at: ESC, r: 59, teeth: 20 };
@@ -104,8 +105,9 @@ export const PALLET = { bridge: trace(arc(651, 1031, 19, -60, 130), [622, 1035, 
 
 // ---- the rotor
 export const WEIGHT = trace(arc(...ROTOR.at, 151, 186.5, 356.5), [1165, 752], [1130, 745, 2], arc(...ROTOR.at, 72, -2, -178), [980, 745, 2], [968, 750, 60], [940, 759, 60]);
-export const HUB = { teeth: 75, n: 80, gap: 73, disc: 62, ear: 76, earDeg: 22, race: 42, race0: 37, inner: 33, inner0: 24, screw: 22, deg: 28 };
-export const WINDER = { at: [985, 645], r: 56, teeth: 60, ring: 26, stud: 21 };
+export const HUB = { teeth: 72.5, n: 56, disc: 62, ear: 76, earDeg: 22, race: 42, lip: 39.6, race0: 35, cage: 34.4, inner: 30, inner0: 23.6, screw: 22.4, deg: 28, balls: 7, ball: -20 };
+export const WINDOW = { at: [960, 950], r: 89 };            // the opening in that floor over the wheel named right
+export const WINDER = { at: [985, 645], r: 56, teeth: 45, ring: 26.2, stud: 21.6, bite: [109, 56, 5.2] };   // the bite out of its cap: from, to (degrees), and how deep
 
 // ---- the words [R]: middle, cap height and width in pixels; slope: degrees at the two ends of a line that bends
 export const WORDS = {
