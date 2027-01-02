@@ -2295,7 +2295,7 @@ export async function mount(container, options = {}) {
 
     // Another model of the watch showing (about.options), as setStrap for a strap. The last one asked for wins, also when it
     // is the one still worn: the watch is then told so, and drops the change on its way.
-    let modelTicket = 0;
+    let modelTicket = 0, apartThen = null;   // how the watch was shown apart when the change was asked for
     let sizing = null;   // while another size is on its way: the options it is one of
     async function setModel(ref) {
       const was = current, sold = was ? was.options : sizing, to = sold ? sold.model(ref) : null;
@@ -2306,6 +2306,7 @@ export async function mount(container, options = {}) {
       const late = () => ticket !== modelTicket || was !== current || disposed;
       const mine = want({ id: was.about.id, ref: to.ref }), wait = waitFor('model');
       let done;
+      if (taken) { apartThen = { way: taken.way, asked: partsAsked }; together(); } else if (!was.changing) apartThen = null;      // its parts are others in another version
       was.changing++;
       let shades = null;
       try { await wait.begun; if (baked) shades = await shadesOf(was, { model: to.ref }); done = !late() && await was.setModel(to); } catch (err) {
@@ -2314,6 +2315,7 @@ export async function mount(container, options = {}) {
       } finally { wait.done(); was.changing--; if (wanted === mine) want(null); }
       if (!done || late()) return false;
       refit(was, shades);
+      const then = apartThen; apartThen = null; if (then && then.asked === partsAsked) setParts(then.way, true).catch(err => console.error('The watch could not be taken apart.', err));
       return true;
     }
 

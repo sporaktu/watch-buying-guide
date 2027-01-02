@@ -15,6 +15,7 @@
 //                with others of its material, or { at, object, own? } for an object with meshes of its own (own: its box, if that is not its shape's).
 //                live: an object of the watch whose turn is followed (a hand). away: { p, q, on } where it stands once it has left sideways, and how
 //                much farther it goes while the movement comes apart; then bend(k): told how far it has (a strap, which straightens), with ownFlat its box when it is straight
+//   sure         how far its shape can be trusted, in a few words, for its card
 //   flat         how it lies on the table: { over: true } upside down, { turn: degrees }, { q: Quaternion } any other way
 // Parts that wear the same material are drawn together (a BatchedMesh), so the hundred pieces of a movement cost a dozen draw calls.
 import * as THREE from '../vendor/three.module.js';
@@ -25,11 +26,16 @@ const ease = (t) => t * t * (3 - 2 * t), clamp = (v, a = 0, b = 1) => Math.min(b
 const FLIGHT = 1.1;                                // s, from one way of showing them to another
 export const WATCH = 0.4;                          // how far along the slider the watch is apart and its movement still whole
 const SIDE = 0.4;                                  // the part of that first step in which what leaves sideways does so, before the case can lift off
+const TOGETHER = 0.002;                            // no farther than this along the slider the watch is whole
 const LATE = 0.16;                                 // and the last part of the second, in which the winding pinions leave
 /** How much of each step is done: [the watch's, its movement's]. */
 export const stepsOf = (a) => [clamp(a / WATCH), clamp((a - WATCH) / (1 - WATCH))];
 
-/** The maker's list as items. dress(part, slot, way): the material of a face, or [material above z, material below, z]. own: { number: { object, own } } for what
+const FORM = { drawing: 'Shape from drawings', measured: 'Shape from drawings', photographs: 'Shape from photographs', estimate: 'Shape estimated' }, HEIGHT = { stated: 'height as the maker states it', measured: 'height measured', estimate: 'height estimated' };
+/** How sure a part of the maker's list is, for its card: of the weakest of what its form, height and place come from. */
+export const sureOf = ({ form, height, place }) => [FORM[form], HEIGHT[height], place === 'estimate' ? 'place estimated' : ''].filter(Boolean).join(', ').replace('height estimated, place estimated', 'height and place estimated');
+
+/** The maker's list as items. dress(part, slot, way): the material of a face, or [material above z, material below, z], either of which may be such a list again. own: { number: { object, own } } for what
  *  the watch has a shape of its own for. pause(): awaited after each part, so that the page is not held up. */
 export async function itemsOf(parts, { frame, dress, own = {}, flat = {}, pause }) {
   const out = [];
@@ -37,11 +43,11 @@ export async function itemsOf(parts, { frame, dress, own = {}, flat = {}, pause 
     const solids = [], mine = own[p.n], made = mine ? { shapes: {}, lost: 0 } : solidsOf(p);
     for (const [key, g] of Object.entries(made.shapes)) {
       const [slot, way] = key.split(' '), m = dress(p, slot, way);
-      if (!Array.isArray(m)) { solids.push([g, m]); continue; }
-      const [hi, lo, z] = m, [a, b] = splitAt(g, z); if (a) solids.push([a, hi]); if (b) solids.push([b, lo]);
+      const lay = (h, to) => { if (!Array.isArray(to)) { solids.push([h, to]); return; } const [hi, lo, z] = to, [a, b] = splitAt(h, z); if (a) lay(a, hi); if (b) lay(b, lo); };
+      lay(g, m);
     }
     out.push({
-      n: p.n, name: p.name, kit: p.kit, far: p.far / 1000, along: p.side > 1 ? 'stem' : p.side > 0 ? 'front' : p.side < 0 ? 'back' : 'still', step: p.step, calibre: true, lost: made.lost,
+      n: p.n, word: !!p.word, name: p.name, kit: p.kit, far: p.far / 1000, along: p.side > 1 ? 'stem' : p.side > 0 ? 'front' : p.side < 0 ? 'back' : 'still', step: p.step, calibre: true, lost: made.lost, sure: sureOf(p),
       pieces: p.at.map((at) => ({ at: new THREE.Matrix4().multiplyMatrices(frame, placeOf(at, p.axis)), ...(mine || { solids }) })), flat: flat[p.n] || {},
     });
     if (pause) await pause();
@@ -125,9 +131,12 @@ function clump(n, w, h) { const c = Math.min(n, Math.ceil(Math.sqrt(n * (h + 0.9
 
 // ------------------------------------------------------------------------------------------- the whole
 
-/** items: what the watch is made of. kits: the order of the kits on the table, each a list of item numbers or names. tick(date, dt, camera, state): what moves in it. */
-export function makeApart({ items, kits, name = 'parts', tick = null, rotor = null }) {
+/** items: what the watch is made of. kits: the order of the kits on the table, each a list of item numbers or names. tick(date, dt, camera, state): what moves in it.
+ *  stand(on): given by a watch that stands in its parts' place itself while they are together, where more shows on it than its loose parts have (the joints of a
+ *  metal bracelet, what a date lens enlarges): told whether it is to show. The watch's own `show` then has to set `shown` on what this returns. */
+export function makeApart({ items, kits, name = 'parts', tick = null, rotor = null, stand = null }) {
   const root = new THREE.Group(); root.name = name;
+  const bodies = new THREE.Group(); bodies.name = `${name}, bodies`; root.add(bodies);
   const pieces = [], box = new THREE.Box3(), m = new THREE.Matrix4();
   // ---- the pieces, and the meshes they are drawn by
   const wears = new Map();
@@ -135,7 +144,7 @@ export function makeApart({ items, kits, name = 'parts', tick = null, rotor = nu
     const node = new THREE.Object3D(), own = new THREE.Box3(), home = { p: V(0, 0, 0), q: new THREE.Quaternion(), s: V(1, 1, 1) };
     p.at.decompose(home.p, home.q, home.s);
     for (const [g, , local] of p.solids || []) { if (!g.boundingBox) g.computeBoundingBox(); own.union(local ? box.copy(g.boundingBox).applyMatrix4(local) : g.boundingBox); }
-    if (p.object) { node.add(p.object); root.add(node); if (p.own) own.copy(p.own); else { p.object.updateWorldMatrix(false, true); p.object.traverse((o) => { if (o.isMesh) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); own.union(box.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)); } }); } }
+    if (p.object) { node.add(p.object); bodies.add(node); if (p.own) own.copy(p.own); else { p.object.updateWorldMatrix(false, true); p.object.traverse((o) => { if (o.isMesh) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); own.union(box.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)); } }); } }
     const it = { item, i, node, own, ownFlat: p.ownFlat || own, home, away: p.away || null, bend: p.bend || null, bent: 0, live: p.live || null, object: p.object || null, draws: [], solids: p.solids || [], shown: true, off: false, turn: null, table: { p: V(0, 0, 0), q: new THREE.Quaternion() }, from: { p: V(0, 0, 0), q: new THREE.Quaternion(), bent: 0 } };
     pieces.push(it);
     for (const [g, mat, local] of it.solids) { if (!wears.has(mat)) wears.set(mat, []); wears.get(mat).push([it, g, local]); }
@@ -146,9 +155,9 @@ export function makeApart({ items, kits, name = 'parts', tick = null, rotor = nu
     const b = new THREE.BatchedMesh(list.length, corners, index, mat); b.name = `${name}: ${mat.name || mat.uuid.slice(0, 4)}`; b.frustumCulled = b.perObjectFrustumCulled = b.sortObjects = false; b.receiveShadow = true;
     for (const g of shapes.keys()) shapes.set(g, b.addGeometry(g));
     for (const [it, g, local] of list) it.draws.push([b, b.addInstance(shapes.get(g)), local || null]);
-    root.add(b);
+    bodies.add(b);
   }
-  const batches = root.children.filter((o) => o.isBatchedMesh);
+  const batches = bodies.children.filter((o) => o.isBatchedMesh);
   // ---- the outermost corners of a piece, each way: what the camera fits and the lines are spaced by (its box would claim a quarter more of a round part)
   const WAYS = []; for (let i = 0; i < 12; i++) for (const z of [-0.6, 0.6]) WAYS.push(V(Math.cos(i * Math.PI / 6), Math.sin(i * Math.PI / 6), z)); WAYS.push(V(0, 0, 1), V(0, 0, -1));
   const outer = new Map(), outermost = (g) => {
@@ -289,7 +298,7 @@ export function makeApart({ items, kits, name = 'parts', tick = null, rotor = nu
   }
 
   const api = {
-    root, items, pieces, batches, state, rotor, lay, pick, mark, corners, fitTo, boxOf: (it) => part(it).clone(), byName, steps: stepsOf, WATCH, fold, lineOf: (item) => LINE.get(item) || null,
+    root, bodies, shown: false, items, pieces, batches, state, rotor, lay, pick, mark, corners, fitTo, boxOf: (it) => part(it).clone(), byName, steps: stepsOf, WATCH, fold, lineOf: (item) => LINE.get(item) || null,
     get named() { return named; },
     /** How far the watch is taken apart, 0 to 1. */
     setAmount(a) { state.amount = clamp(a); },
@@ -299,7 +308,10 @@ export function makeApart({ items, kits, name = 'parts', tick = null, rotor = nu
       state.flight = atOnce || way === state.way ? null : { t: 0, lift: way === 'table' || state.way === 'table' ? 24 : 0 }; state.way = way; mark(null);
       for (const b of batches) b.castShadow = way === 'table';
     },
-    tick(date, dt, camera) { if (tick) tick(date, dt, camera, api); pose(dt); if (named) for (const n of lit.children) { const { node, object } = n.userData.it; n.matrix.copy(node.matrix); n.matrixWorldNeedsUpdate = true; if (object) for (const o of n.children) if (o.userData.as) { node.updateWorldMatrix(true, true); o.matrix.copy(node.matrixWorld).invert().multiply(o.userData.as.matrixWorld); } } },
+    tick(date, dt, camera) {
+      if (tick) tick(date, dt, camera, api); pose(dt);
+      if (stand && api.shown) { const whole = state.way === 'exploded' && state.amount <= TOGETHER && !state.flight; bodies.visible = !whole; stand(whole); }
+      if (named) for (const n of lit.children) { const { node, object } = n.userData.it; n.matrix.copy(node.matrix); n.matrixWorldNeedsUpdate = true; if (object) for (const o of n.children) if (o.userData.as) { node.updateWorldMatrix(true, true); o.matrix.copy(node.matrixWorld).invert().multiply(o.userData.as.matrixWorld); } } },
     dispose() { for (const b of batches) b.dispose(); const seen = new Set(); for (const it of pieces) for (const [g] of it.solids) if (!seen.has(g)) { seen.add(g); g.dispose(); } glow.dispose(); stub.material.dispose(); root.removeFromParent(); },
   };
   pose();

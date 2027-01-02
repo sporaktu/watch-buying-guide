@@ -69,7 +69,8 @@ export default (size) => {
   /** The bins, one for each finish, and the two ways to fill them. */
   function workshop(line) {
     const bins = {}, seen = { low: 0, high: 0 };
-    const put = (name, ...list) => (bins[name] ||= []).push(...list.flat(Infinity));
+    const now = { piece: 'cover', joint: false };      // which piece of the clasp is being made, and whether it only closes a joint: for the clasp taken apart (apart.js)
+    const put = (name, ...list) => { for (const g of list.flat(Infinity)) { Object.assign(g.userData, { piece: now.piece, joint: now.joint || !!g.userData.joint }); (bins[name] ||= []).push(g); } };
     const lay = (u, h) => { const p = line.at(u); return [p.y - h * p.s, p.o + h * p.c]; };
 
     /** A grid of ni by nj points, at(i, j) -> [x, u, h, nx, nu, nh, grey]. The triangles are wound to agree with the normals. */
@@ -131,7 +132,7 @@ export default (size) => {
         });
       }
     }
-    return { bins, seen, put, lay, sheet, barrel, plate };
+    return { bins, seen, now, put, lay, sheet, barrel, plate };
   }
 
   // ---------------------------------------------------------------------------------------------------------------------
@@ -267,6 +268,7 @@ export default (size) => {
     return [...range(-back, y - 0.3, 0.6).map(v => [v, z - r]), ...turn(-Q, Q, 24), ...range(y - 0.3, -back, 0.6).map(v => [v, z + r])];
   }
 
+  const joint = (g) => { g.userData.joint = true; return g; };
   function buildLugs(S, line, e) {
     const p = line.at(e > 0 ? U12 : -U6), poly = lugOutline(), out = { brushed: [], side: [], inner: [], under: [], dark: [] };
     const shade = poly.map(([y]) => (y < -0.9 ? 0.45 : 1)), uRef = [0, LUG.at[1] + LUG.r, 0];      // in the cover's shade
@@ -278,7 +280,7 @@ export default (size) => {
     }
     // Dark from the pin in under the cover, through all five rows.
     const w = ROWS[4].x1 - 0.25;
-    out.dark.push(filler([[-LUG.back + 0.2, -0.48], [0.1, -0.48], [0.1, -0.36], [-LUG.back + 0.2, -0.36]], -w, w));
+    out.dark.push(joint(filler([[-LUG.back + 0.2, -0.48], [0.1, -0.48], [0.1, -0.36], [-LUG.back + 0.2, -0.36]], -w, w)));
     const set = new THREE.Matrix4().makeTranslation(0, p.y, p.o).multiply(new THREE.Matrix4().makeRotationX(Math.atan2(p.s, p.c))).multiply(new THREE.Matrix4().makeRotationZ(e < 0 ? Math.PI : 0));
     for (const [key, bin] of [['brushed', 'brushed'], ['side', 'flank'], ['inner', 'strip'], ['under', 'edges'], ['dark', 'dark']]) S.put(bin, out[key].map(g => g.applyMatrix4(set)));
   }
@@ -296,6 +298,7 @@ export default (size) => {
     for (let i = 1; i < 12; i++) { const a = Q - Math.PI * i / 12, m = (B.high + lowAt(B.u1)) / 2, r = (B.high - lowAt(B.u1)) / 2; rail.push(S.lay(B.u1 + eye * Math.cos(a), m + r * Math.sin(a))); }
     for (const u of [...us].reverse()) rail.push(S.lay(u, lowAt(u)));
     for (let i = 1; i < 12; i++) { const a = -Q - Math.PI * i / 12, m = (B.high + B.low) / 2, r = (B.high - B.low) / 2; rail.push(S.lay(B.u0 + r * Math.cos(a), m + r * Math.sin(a))); }
+    S.now.piece = 'outer blade';
     for (const s of [-1, 1]) {
       const g = extrude(rail, B.rail, { edge: 0.1, center: s * (B.half - B.rail / 2) });
       for (const q of [g.skin, g.capA, g.capB]) S.put('edges', tint(q, 1));
@@ -303,33 +306,45 @@ export default (size) => {
     const inner = B.half - B.rail;
     S.plate('blade', 'edges', inner + 0.1, B.u0, B.u1 - 0.6, B.high - 0.32, B.high - 0.02, { rc: 0.3, r: 0.06 });
     // The inner blade, which lies in the channel against the wrist.
+    S.now.piece = 'inner blade';
     S.plate('blade', 'edges', inner - 0.12, B.u0 + 1.5, B.u1 - 1.9, B.high - 0.98, B.high - 0.44, { rc: 1.0, r: 0.14 });
     // The hinge between them, under the links: three barrels on one pin, whose round heads show in the rails.
     const h = (B.high + lowAt(B.u1)) / 2;
+    S.now.piece = 'outer blade';
     for (const [a, b] of [[-inner + 0.05, -2.75], [-2.65, 2.65], [2.75, inner - 0.05]]) S.barrel('edges', a, b, B.u1, h, Math.min(B.hinge, B.high - 0.02 - h));
     S.barrel('edges', -B.half - 0.2, B.half + 0.2, B.u1, h, 0.66, { ease: 0.2 });
+    S.now.piece = 'inner blade';
     S.plate('blade', 'edges', 2.6, B.u1 - 2.3, B.u1 - 0.3, h - 0.3, h + 0.25, { rc: 0.2, r: 0.08 });
     // And the bar at the fold by the 6 o'clock end.
+    S.now.piece = 'outer blade';
     S.barrel('edges', -inner + 0.05, inner - 0.05, B.u0 + 0.15, B.high - 0.62, 0.56);
     S.plate('blade', 'edges', 2.6, B.u0 + 0.2, B.u0 + 2.2, B.high - 0.82, B.high - 0.4, { rc: 0.2, r: 0.08 });
     // The core between the blades and the lid: steel, a little in the shade.
+    S.now.piece = 'cover';
     S.plate('inside', 'inside', 5.9, -13.0, 4.6, B.high + 0.06, 1.8, { rc: 0.4, r: 0.12, grey: 0.6 });
     // The Easylink [R: Rolex's page has it on this clasp], folded away before the 12 o'clock pin: [E] a plain link on two pins.
+    S.now.piece = 'Easylink';
     S.plate('blade', 'edges', 6.6, 4.9, 8.0, -0.75, 1.7, { rc: 0.5, r: 0.5 });
     for (const u of [5.8, 7.1]) S.barrel('edges', -6.85, 6.85, u, 0.4, 0.5);
+    S.now.piece = 'cover';
   }
 
   // ---------------------------------------------------------------------------------------------------------------------
 
   async function buildJubileeClasp({ M, F, report } = {}) {
-    const loop = solveJubilee(), { halves, tilt } = loop, seam = halves[0].seam, line = claspLine(loop), S = workshop(line);
+    const loop = solveJubilee(), { halves, tilt } = loop, seam = halves[0].seam, line = claspLine(loop);
     const warn = (t) => { if (report) (report.warnings ||= []).push(`clasp: ${t}`); };
-    buildCover(S);
-    const high = S.seen.high;
-    buildInside(S);
-    buildCoronet(S, line);
-    buildLugs(S, line, 1);
-    buildLugs(S, line, -1);
+    const filled = () => {
+      const S = workshop(line);
+      buildCover(S);
+      const high = S.seen.high;
+      buildInside(S);
+      buildCoronet(S, line);
+      buildLugs(S, line, 1);
+      buildLugs(S, line, -1);
+      return { S, high };
+    };
+    const { S, high } = filled();
 
     // The clasp's two pins have to be the last pins of the two halves.
     halves.forEach((L, k) => {
@@ -369,7 +384,9 @@ export default (size) => {
       size: { length: +(COVER.end12 - PIECES[0].a.at(0, 2)).toFixed(2), width: 2 * W, thickness: +(high - S.seen.low).toFixed(2), pinToPin: +(U12 + U6).toFixed(2) },
       triangles, meshes: group.children.length, outsideLinks: +(high - CREST).toFixed(2),
     };
-    return { group, dispose() { dark.dispose(); } };
+    /** For the watch taken apart (apart.js): the clasp in pieces, made anew, each shape with the material it wears here. */
+    const apart = () => ({ at: set, shapes: Object.entries(filled().S.bins).flatMap(([name, list]) => list.map((g) => [g, finishes[name][0]])) });
+    return { group, apart, dispose() { dark.dispose(); } };
   }
 
   return { claspLine, lugOutline, buildJubileeClasp };

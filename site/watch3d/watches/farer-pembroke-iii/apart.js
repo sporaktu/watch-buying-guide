@@ -1,7 +1,7 @@
 // The Farer Pembroke III taken apart: what each of its parts is, where it goes and what it is made of, for kit/apart.js. Fetched only when asked for.
 //
 // The movement's parts come from the calibre's own list (calibres/sw221.js). The watch's parts are the meshes the watch is shown with, given the insides
-// nobody sees while it is together; those insides and a few more things are estimates (`estimate` below). The case back is closed, so no picture shows this
+// nobody sees while it is together; those insides and a few more things are estimates, and their cards say so (SURE below). The case back is closed, so no picture shows this
 // watch's own movement: its finishes follow photographs of the Sellita SW200 family taken apart, and its rotor weight is left plain.
 //
 // Where the movement sits follows from the crown: Sellita has the stem 2.29 mm behind the dial's seat. The dial of the watch as it is shown stands 1.3 mm
@@ -11,7 +11,7 @@ import { lathe, flatRing, planarUV, merge } from '../../kit/geo.js';
 import { makeFinishes, hairspring, beat } from '../../kit/finishes.js';
 import { solidsOf } from '../../kit/solids.js';
 import { itemsOf, makeApart } from '../../kit/apart.js';
-import { V, X, like, copyOf, boxOf, seal, frosting, strapItems, movementRig } from '../../kit/apart-watch.js';
+import { V, X, like, copyOf, boxOf, seal, surely, frosting, strapItems, movementRig } from '../../kit/apart-watch.js';
 import { PARTS } from '../../calibres/sw221.js';
 import { D } from './dims.js';
 import { STRAPS, solveStrap } from './band.js';
@@ -26,7 +26,7 @@ const STEM = 18.5, CROWN = 25;
 const DIAL = { hole: 1.3, foot: 0.375, long: 2.5, at: [11.6, 3.78], thick: 0.4 };      // mm, radii: from the calibre's dial sheet
 const IN = { bore: 16.5, step: 1.4, thread: 18.15, seat: 0.35, foot: 18.9, wall: 17.3, floor: -0.25, lip: 17.6 };      // mm: the insides of case, back and bezel
 
-export const estimate = ['oscillating weight, its finish', 'dial', 'date scale', 'crystal gasket', 'bezel', 'case', 'case back', 'case back gasket'];
+const INSIDE = 'Shape from photographs, inside estimated', SURE = { dial: 'Shape from photographs, back estimated', 'date scale': 'Shape from photographs, underside estimated', case: INSIDE, bezel: INSIDE, 'case back': INSIDE, 'crystal gasket': 'Shape estimated', 'case back gasket': 'Shape estimated' };
 
 /** A fine thread as rings, for a wall at radius r between two heights; way: 1 for a wall that looks outward. */
 const thread = (r, z0, z1, way) => { const p = []; for (let z = z0; z < z1 - 0.05; z += 0.14) p.push([r, z], [r - way * 0.07, z + 0.07]); p.push([r, z1]); return way > 0 ? p : p.reverse(); };
@@ -118,7 +118,7 @@ export async function makeParts({ built, worn, M, watch, frozen, pause = async (
   }
   const calibre = await itemsOf(PARTS, { frame, dress, own: { [WEIGHT]: { object: weight, own: new THREE.Box3(V(-r, -r, wide.min.z), V(r, r, wide.max.z)), ownFlat: wide } }, flat, pause });
   for (const i of calibre) { if (i.n === '4') i.far = STEM; if (i.n === '3') { i.far = 9.5; i.late = true; } if (i.n === '2') { i.far = 8; i.late = true; } }
-  items.push(...calibre);
+  items.push(...calibre); surely(items, SURE);
   const rig = await movementRig({ watch, calibre, frame, seat: SEAT, number: WEIGHT, bearing: BEARING, weight, turning, rest: REST, swing: { pull: 30, drag: 1.6, clear: 138 }, wall: { r: 14.6, h: 5.1 }, edges: 0.5, pause });
 
   // ---- the order on the table: what works together lies together

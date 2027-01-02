@@ -366,11 +366,11 @@ export default (size) => {
    * The plate with its window. The window's side rolls over from the flat dial, steeper and steeper, to a crisp foot; or, on the sunray
    * dials, it is cut as a frame of four flat faces that meet in sharp mitres [R, the bare dials].
    */
-  function plateGeometry(frame = 'soft') {
+  function plateGeometry(frame = 'soft', hole = 0) {      // hole: the radius of the one in its middle, which the hands hide (apart.js)
     const m = mesher(), z = D.dialZ, at = (l) => l.map(([x, y]) => [x + D.dateX, y]);
     const ring = Array.from({ length: 220 }, (_, i) => [PLATE_R * Math.cos(TAU * i / 220), PLATE_R * Math.sin(TAU * i / 220)]);
     const inner = frameOutline(D.dateInX, D.dateInY, WINDOW.inner, WINDOW.bowIn), outer = frameOutline(D.dateHalfX, D.dateHalfY, frame === 'bevel' ? 0.03 : WINDOW.soft, WINDOW.bow), n = inner.length;
-    face(m, z, ring, at(outer));
+    face(m, z, ring, at(outer), ...(hole ? [Array.from({ length: 48 }, (_, i) => [hole * Math.cos(TAU * i / 48), hole * Math.sin(TAU * i / 48)])] : []));
     const END = 72 * DEG, rows = [];
     if (frame === 'bevel') {
       const wide = [D.dateHalfX - D.dateInX, D.dateHalfY - D.dateInY], low = z - D.dateDepth;
@@ -476,7 +476,7 @@ export default (size) => {
   const { pv: DATE_PV, ph: DATE_PH, gap: DATE_GAP, wide: DATE_WIDE } = size.own('dial', 'DATE_PEN', { pv: 0.2, ph: 0.176, gap: 0.105, wide: 1 });   // NOT IN DIMS: [R] F through the lens, 0.34, 0.30 and 0.18, over 1.7
   const DISC = size.own('dial', 'DISC', { w: 3.3, h: 2.2, ground: '#e3e6ea', drop: 0 });   // NOT IN DIMS: the ground, [R] F: 236 beside a dial of 252; a touch cool, as the studio's light is warm here
   function paintDate(c, day) {
-    const x = c.getContext('2d'), k = c.width / DISC.w, H = D.dateH;
+    const x = c.getContext('2d'), k = c.width / DISC.w;
     x.setTransform(1, 0, 0, 1, 0, 0);
     x.fillStyle = DISC.ground; x.fillRect(0, 0, c.width, c.height);
     // what the upper and the left side of the window keep from the light
@@ -489,7 +489,11 @@ export default (size) => {
     shade(0, top, 0, top + 0.34 * k, 0.5); shade(left, 0, left + 0.2 * k, 0, 0.3);
     shade(c.width - left, 0, c.width - left - 0.1 * k, 0, 0.16); shade(0, c.height - top, 0, c.height - top - 0.07 * k, 0.12);
     x.setTransform(k, 0, 0, -k, c.width / 2, c.height / 2 + DISC.drop * k);     // drop: how far under the window's middle the figures stand
-    x.strokeStyle = '#0b0b0b';
+    writeDate(x, day);
+  }
+  /** A date in the calibre's own figures, in mm about the middle of the place the pen is set to. */
+  function writeDate(x, day) {
+    const H = D.dateH; x.strokeStyle = '#0b0b0b';
     const set = [...String(day)].map(q => [q, DATE[q][0] * H * DATE_WIDE, DATE[q][1]]);
     let at = -(set.reduce((s, q) => s + q[1], 0) + DATE_GAP * (set.length - 1)) / 2;
     for (const [q, w, lines] of set) {
@@ -782,7 +786,9 @@ export default (size) => {
     report.dial = { face: (model && model.dial) || 'white', triangles, meshes: group.children.length, paintMs: Math.round(painted), ms: Math.round(performance.now() - began), minuteMarks: MARKS.length, top: +top.toFixed(3) };
     if (MARKS.length !== 46) report.warnings.push(`dial: ${MARKS.length} minute marks, not 46`);
     if (top > D.hourZ - 0.25 + 1e-6) report.warnings.push(`dial: the markers reach ${top.toFixed(3)}, too near the hour hand`);
-    return { group, tick };
+    /** For the watch taken apart: the plate with the hole for the hands, the outline of its window there, and what the date ring under it is printed with. */
+    const apart = (hole) => ({ plate: plateGeometry(face.frame, hole), window: frameOutline(D.dateInX, D.dateInY, WINDOW.inner, WINDOW.bowIn).map(([x, y]) => [x + D.dateX, y]), writeDate, ground: DISC.ground });
+    return { group, tick, apart };
   }
 
   return { buildDial };

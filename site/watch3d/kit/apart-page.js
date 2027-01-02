@@ -34,8 +34,8 @@ export async function openParts(S) {
   const buttonsWas = { ...controls.mouseButtons }, touchesWas = { ...controls.touches };
 
   // ---- what the page shows over the picture
-  const ui = el('div', 'apart'), names = el('div', 'apart-names'), card = el('p', 'apart-card'), cardName = el('b'), cardNote = el('span'), bar = el('div', 'apart-bar'), slide = el('input', 'apart-slide'), all = el('button', 'apart-all', 'Names');
-  names.setAttribute('aria-hidden', 'true'); card.setAttribute('aria-live', 'polite'); card.append(cardName, cardNote);
+  const ui = el('div', 'apart'), names = el('div', 'apart-names'), card = el('p', 'apart-card'), cardName = el('b'), cardNote = el('span'), cardSure = el('span'), bar = el('div', 'apart-bar'), slide = el('input', 'apart-slide'), all = el('button', 'apart-all', 'Names');
+  names.setAttribute('aria-hidden', 'true'); card.setAttribute('aria-live', 'polite'); card.append(cardName, cardNote, cardSure);
   Object.assign(slide, { type: 'range', min: 0, max: 1000, step: 1, value: 0 }); slide.setAttribute('aria-label', 'Take the watch apart');
   all.type = 'button'; all.setAttribute('aria-pressed', 'false');
   bar.append(slide, all); ui.append(names, card, bar); container.append(ui);
@@ -129,9 +129,11 @@ export async function openParts(S) {
   const pen = document.createElement('canvas').getContext('2d'), tags = new Map(), p = V(0, 0, 0);
   /** On which side of a part the camera stands: above 0 before its face, below behind it. Only parts with a name of their own for the back are asked. */
   const face = V(0, 0, 0), to = V(0, 0, 0), seen = (item) => { const { node } = parts.pieces.find((it) => it.item === item); face.set(0, 0, 1).applyQuaternion(node.quaternion); parts.boxOf(parts.pieces.find((it) => it.item === item)).getCenter(to); return face.dot(p.copy(camera.position).sub(to)); };
-  const numberOf = (item) => item.n || '', named = (item) => (item.behind && seen(item) < 0 ? item.behind : item.name), full = (item) => (item.n ? `${item.n} ${item.name}` : Cap(named(item)));
-  for (const item of parts.items) { const e = el('span'); names.append(e); tags.set(item, { e, long: 0, short: 0, was: '' }); }
-  function measureNames() { const font = getComputedStyle(names); pen.font = `${font.fontWeight} ${LETTER}px ${font.fontFamily}`; for (const [item, t] of tags) { t.long = pen.measureText(full(item)).width; t.short = pen.measureText(numberOf(item) || Cap(item.name)).width; } }
+  const numberOf = (item) => (item.word ? '' : item.n || ''), named = (item) => (item.behind && seen(item) < 0 ? item.behind : item.name), full = (item) => (numberOf(item) ? `${item.n} ${item.name}` : Cap(named(item)));
+  /** The part's own number without the calibre's before it (3235-570: 570), for a place too narrow for both. */
+  const tailOf = (item) => numberOf(item).replace(/^\d{4}-/, '');
+  for (const item of parts.items) { const e = el('span'); names.append(e); tags.set(item, { e, long: 0, short: 0, tail: 0, was: '' }); }
+  function measureNames() { const font = getComputedStyle(names); pen.font = `${font.fontWeight} ${LETTER}px ${font.fontFamily}`; for (const [item, t] of tags) { t.long = pen.measureText(full(item)).width; t.short = pen.measureText(numberOf(item) || Cap(item.name)).width; t.tail = pen.measureText(tailOf(item)).width; } }
   /** Where a point of the parts is in the frame, in px. */
   const onPage = (v) => { p.copy(v).applyMatrix4(root.matrixWorld).project(camera); return [(p.x + 1) / 2 * canvas.clientWidth - frame.x, (1 - p.y) / 2 * canvas.clientHeight - frame.y, p.z]; };
   const say = (t, x, y, text) => { const at = text ? `translate(${Math.round(x)}px,${Math.round(y)}px)` : ''; if (t.was === at + text) return; t.was = at + text; t.e.hidden = !text; if (text) { t.e.textContent = text; t.e.style.transform = `${at} translate(-50%,-50%)`; } };
@@ -142,8 +144,8 @@ export async function openParts(S) {
     if (page.way === 'table') {
       for (const [item, t] of tags) {
         if (!item.note) { say(t, 0, 0, ''); continue; }
-        const [x, y] = onPage(item.note), [x1] = onPage(V(item.note.x + item.room / 2, item.note.y, item.note.z)), [x0] = onPage(V(item.note.x - item.room / 2, item.note.y, item.note.z)), room = x1 - x0, word = t.long + PAD < room ? full(item) : t.short < room + 4 ? numberOf(item) || Cap(item.name) : '';
-        say(t, x, y, word && free(x, y, (word === full(item) ? t.long : t.short) + PAD, LETTER + 1) ? word : '');
+        const [x, y] = onPage(item.note), [x1] = onPage(V(item.note.x + item.room / 2, item.note.y, item.note.z)), [x0] = onPage(V(item.note.x - item.room / 2, item.note.y, item.note.z)), room = x1 - x0, [word, wide] = t.long + PAD < room ? [full(item), t.long] : t.short < room + 4 ? [numberOf(item) || Cap(item.name), t.short] : t.tail && t.tail < room + 4 ? [tailOf(item), t.tail] : ['', 0];
+        say(t, x, y, word && free(x, y, wide + PAD, LETTER + 1) ? word : '');
       }
       return;
     }
@@ -162,7 +164,7 @@ export async function openParts(S) {
     if (!parts.mark(it)) return;
     if (!it) { card.hidden = true; return; }
     const { item } = it, n = item.pieces.length;
-    cardName.textContent = Cap(named(item)); cardNote.textContent = [item.n ? `${parts.maker} part ${item.n}` : '', n > 1 ? `${n} of them` : ''].filter(Boolean).join(', '); card.hidden = false;
+    cardName.textContent = Cap(named(item)); cardNote.textContent = [numberOf(item) ? `${parts.maker} part ${item.n}` : '', n > 1 ? `${n} of them` : ''].filter(Boolean).join(', '); cardSure.textContent = item.sure || ''; card.hidden = false;
   }
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   /** The part under a place on the picture, or null. */

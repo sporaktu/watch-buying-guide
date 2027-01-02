@@ -16,7 +16,7 @@ pages were read, and its front pictures are the main source.
 - "41 mm" is the maker's nominal size. The case measures 39.8 mm across at 9 to 3 on the maker's pictures, and is built so.
 - The dial also prints figures at every five minutes (5, 10, 15 ... 60), and at 6 it says SWISS, a small coronet, MADE. Earlier
   126300 dials carry a 30 there instead; the current page does not.
-- The case back is solid, so there is no movement to show. None is modelled.
+- The case back is solid, so the watch as worn shows no movement. Its calibre 3235 is there when the watch is taken apart (below).
 
 ## How a version is put together
 
@@ -130,6 +130,23 @@ That room is nearly black between its lamps. The tall flat flank beside the crow
 sides of the links and the clasp. There, and only there, these two steels keep a dim copy of the room they mirror in the studio, under the
 lamps (`site/watch3d/families/datejust/caselight.js`). They are steel in every metal the watch is sold in; the gold is as it was. The 36 and
 the Explorers wear the same.
+
+## Taken apart
+
+[docs/watch3d-apart.md](../../../../docs/watch3d-apart.md) tells how the three views work. `site/watch3d/families/datejust/apart.js` has the watch's own parts, `look-3235.js` beside it the calibre's finishes, its
+rotor and its kits, `site/watch3d/calibres/3235.js` the shapes. Sources: `research/watch3d/datejust-41-126300.md`.
+
+- **As photographed:** perlage on the plate, on both faces of the calendar plate and on the bridges' lower fields, its spots set in rings about the middle (in the barrel's pocket about the barrel), each ring over the next one out; gilt engraving (THIRTY-ONE, 31 JEWELS, ADJ., 5 POS.+TEMP., 3235, ROLEX GENEVA
+  SWISS); two reversing wheels with wine-red rings; gilt wheels on steel pinions; blued screws on the dial side and plain ones behind; rotor with a dark heavy rim and a gilt coronet.
+- **Date ring:** all 31 dates in the watch's own figures, on its own white ground, in the order photographed.
+- **Train:** barrel 98 teeth; centre wheel 80 on a pinion of 12; third wheel 99 on 12; seconds wheel 84 on 11; escape wheel 20 on 7: one turn of the centre wheel an hour, 28,800 half swings an hour. The teeth of
+  the barrel, third wheel and escape wheel were counted; those of the centre and seconds wheels and of the pinions follow from these.
+- **Date jumper:** a lever with its own thin spring, behind the calendar plate in a channel of the main plate. Its nose, a round stud with two flats, stands through the plate between two teeth of the date ring. Its outline is
+  read from a photograph of the calendar plate's back, to about 0.1 mm; its heights are estimates. The small bar beside it is riveted to the calendar plate and stays on it.
+- **Winding by the rotor:** its gear of 54 teeth (counted on a film frame that shows it from below, good to one tooth) drives a small gold wheel of 23 (22 or 23 fit the photograph). The rotor's underside, a thick
+  outer band and a step in to the thin plate, follows the same frame; its heights are estimates.
+- **Estimates:** the case's bore (r 15.55) and thread, the seals' sections, the spring bars, the crown tube, and that the dial has no feet (none was seen). With the stem on the crown's axis there are 0.9 mm between the dial and its
+  seat on the calibre, because the height of the stem is only good to 0.4 mm. Nothing shows it.
 
 ## Estimates
 

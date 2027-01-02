@@ -28,6 +28,12 @@ export function copyOf(from, watch, drop = () => false) {
 export const boxOf = (g) => { const b = new THREE.Box3(), one = new THREE.Box3(); g.updateWorldMatrix(true, true); g.traverse((o) => { if (o.isMesh) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); b.union(one.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)); } }); return b; };
 /** A gasket: a ring with its corners broken. */
 export const seal = (r0, r1, z0, z1) => lathe([[[r1, z0 + 0.1], [r1, z1 - 0.1], [r1 - 0.1, z1], [r0 + 0.1, z1], [r0, z1 - 0.1], [r0, z0 + 0.1], [r0 + 0.1, z0], [r1 - 0.1, z0], [r1, z0 + 0.1]]], { segs: 144 });
+/** What the cards say of how sure each part is. The calibre's parts have it from their list; the watch's own are made from photographs. but: { name or number: what else is to be said }. */
+export function surely(items, but) {
+  const left = new Set(Object.keys(but));
+  for (const i of items) { const k = i.n || i.name; if (!i.calibre || but[k]) i.sure = but[k] || 'Shape from photographs'; left.delete(k); }
+  if (left.size) console.warn(`apart: no part ${[...left].join(', ')}`);
+}
 /** Blasted metal: a maker of materials with a fine even tooth. */
 export function frosting(aniso, size = 256, tile = 6) {
   const rnd = rng(4101), d = new Uint8Array(size * size * 4);

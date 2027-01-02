@@ -20,7 +20,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const lib = await import(new URL('watch3d-browser.mjs', import.meta.url).href);
-const CALIBRES = { 'farer-resolute-iii': 'g101', 'farer-pembroke-iii': 'sw221' }, PLAIN = 'datejust-41-126300', TIME = 'time=10:09:36&date=2026-12-30';
+const CALIBRES = { 'farer-resolute-iii': 'g101', 'farer-pembroke-iii': 'sw221', 'datejust-41-126300': '3235' }, PLAIN = 'datejust-36-126233', TIME = 'time=10:09:36&date=2026-12-30';
 
 await lib.run(async () => {
   const words = process.argv.slice(2), just = words.at(-1) === 'button' && !!words.pop(), WATCH = (words.find((w) => w.startsWith('watch=')) || 'watch=farer-resolute-iii').slice(6), [url, dir, ...more] = words.filter((w) => !w.startsWith('watch='));
@@ -63,11 +63,12 @@ await lib.run(async () => {
     check(much(far, half) > 3 && much(half, shut) > 3, 'the slider takes it apart and puts it together', `${much(far, half).toFixed(1)}%, ${much(half, shut).toFixed(1)}%`);
 
     // 3
-    await slide(1); await settle(800); { const p = await findPart(); if (check(!!p, 'a part under the mouse says its name and the maker\'s number', await card())) { console.log(`     ${p[2]}`); await press(p[0], p[1]); await mouse('mouseMoved', 5, 5); await settle(300); check(/part \d/.test(await card()), 'and keeps saying it once pressed', await card()); await shot('named'); } }
+    await slide(1); await settle(800); { const p = await findPart(); if (check(!!p, 'a part under the mouse says its name and the maker\'s number', await card())) { console.log(`     ${p[2]}`); check(/Shape (from|estimated)/.test(p[2]), 'and how sure its shape is', p[2]); await press(p[0], p[1]); await mouse('mouseMoved', 5, 5); await settle(300); check(/part \d/.test(await card()), 'and keeps saying it once pressed', await card()); await shot('named'); } }
     await ev(`document.querySelector('.apart-all').click()`); await settle(500); { const n = await written(); check(n > 12, `Names writes them along the watch (${n})`, `${n}`); await shot('exploded-names'); }
 
     // 4
-    await open(`wrist=0&parts=table&${TIME}`); check(await until(`document.querySelector('.apart')?.dataset.way === 'table'`), 'parts=table shows them on the table'); await settle(1200); { const a = await picture('table'); await ev(`document.querySelector('.apart-all').click()`); await settle(500); const n = await written(); check(n > 50, `its parts have their names (${n})`, `${n}`); await shot('table-names');
+    await open(`wrist=0&parts=table&${TIME}`); check(await until(`document.querySelector('.apart')?.dataset.way === 'table'`), 'parts=table shows them on the table'); await settle(1200); { const a = await picture('table'); await ev(`document.querySelector('.apart-all').click()`); await settle(500); const n = await written(); check(n > (WATCH === 'datejust-41-126300' ? 24 : 50), `its parts have their names (${n})`, `${n}`);      // most parts of the 3235 have no number, only a name, which fits beside a small one from nearer by
+      await shot('table-names');
       { const p = await findPart(); if (check(!!p, 'on the table a part under the mouse says its name')) { for (let k = 0; k < 3; k++) await mouse('mouseWheel', p[0], p[1], { deltaX: 0, deltaY: -120 }); await settle(1200); await mouse('mouseMoved', p[0] + 1, p[1]); await settle(200); const c = await card(); check(c === p[2], `the wheel goes nearer to what is under it (${p[2]})`, c); } }
       const [X, Y, W, H] = await stage(); for (let k = 0; k < 5; k++) await mouse('mouseWheel', X + W / 2, Y + H / 2, { deltaX: 0, deltaY: -300 }); await settle(1500); const b = await picture(); await drag(X + W / 2, Y + H / 2, 160, 60); const c = await picture('table-near'); check(much(a, b) > 3 && much(b, c) > 3, 'the wheel goes nearer and a drag slides it', `${much(a, b).toFixed(1)}%, ${much(b, c).toFixed(1)}%`); }
 
@@ -84,20 +85,22 @@ await lib.run(async () => {
     await ev(`(() => { const b = [...document.querySelectorAll('button')].find((x) => /view on wrist/i.test(x.textContent + (x.getAttribute('aria-label') || '')) && x.getClientRects().length); b?.click(); })()`); await until(`!document.querySelector('.apart')`, 15000); await settle(1500);
     check(await way() === null && !await ev(`new URLSearchParams(location.search).get('parts')`), 'on the wrist the watch is whole again, and the address says so', await ev('location.search')); await shot('wrist');
     await page.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true }); await page.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 });
-    await open(`wrist=0&parts=exploded&${TIME}`); await until(`document.querySelector('.apart')`); await slide(1); await settle(1000); await shot('phone');
+    await open(`wrist=0&parts=exploded&${TIME}`); await until(`document.querySelector('.apart')?.dataset.way === 'exploded'`); await slide(1); await settle(1000); await shot('phone');
     { const [X, Y, W, H] = await stage(); let c = ''; for (let j = 2; j < 14 && !c; j++) for (let i = 3; i < 8 && !c; i++) { const q = [{ x: X + W * i / 10, y: Y + H * j / 18, id: 1 }]; await page.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: q }); await page.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.frames(3, 80); c = await card(); } check(!!c, `on a phone a tap names a part (${c})`, 'none'); await shot('phone-named');
       const b = await ev(`(() => { const r = document.querySelector('.apart-slide').getBoundingClientRect(), n = document.querySelector('.apart-all').getBoundingClientRect(); return [r.x, r.y + r.height / 2, r.width, r.height, n.height]; })()`); check(b[3] >= 44 && b[4] >= 44, 'the slider and Names are 44 px high', `${b[3]}, ${b[4]}`);
       await page.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: b[0] + b[2] - 12, y: b[1], id: 1 }] }); for (let i = 1; i <= 16; i++) { await page.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: b[0] + b[2] - 12 - (b[2] - 24) * 0.6 * i / 16, y: b[1], id: 1 }] }); await lib.sleep(16); } await page.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await settle(500); const a = await amount(); check(a > 0.25 && a < 0.55, `a finger on the slider puts it together (${a})`); await shot('phone-half'); }
     // two fingers on the table: each on a part, parting by half and turning by 25 degrees; a tap where each ends names the part it began on
     await open(`wrist=0&parts=table&${TIME}`); await until(`document.querySelector('.apart')?.dataset.way === 'table'`); await settle(1200); {
       const touch = (type, pts) => page.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id: id + 1 })) }), tap = async (x, y) => { await touch('touchStart', [[x, y]]); await touch('touchEnd', []); await page.frames(3, 80); return card(); };
-      const [X, Y, W, H] = await stage(), found = [], firm = new Map(); for (let j = 4; j < 14; j++) for (let i = 2; i < 9; i++) { const x = X + W * i / 10, y = Y + H * j / 20, c = await tap(x, y); if (/part \d/.test(c)) found.push([x, y, c]); }
+      const [X, Y, W, H] = await stage(), firm = new Map(); let a, b, found;
+      // on a grid of taps, and where no two of its parts will do on one twice as fine: the more parts, the smaller they lie
+      for (const fine of [1, 2]) { if (a) break; found = []; for (let j = 4 * fine; j < 14 * fine; j++) for (let i = 2 * fine; i < 9 * fine; i++) { const x = X + W * i / (10 * fine), y = Y + H * j / (20 * fine), c = await tap(x, y); if (c && !/screw|link/i.test(c)) found.push([x, y, c]); }      // a part may have only a name; screws and links are many of one name
       // each to the middle of its part, across and then down: the search meets the small ones near an edge
       for (const f of found) for (const k of [0, 1, 0]) { const end = async (s) => { let n = 0; while (n < 30 && await tap(f[0] + (k ? 0 : s * (n + 3)), f[1] + (k ? s * (n + 3) : 0)) === f[2]) n += 3; return n; }; f[k] += (await end(1) - await end(-1)) / 2; }
       const pairs = found.flatMap((a, i) => found.slice(i + 1).filter((b) => b[2] !== a[2]).map((b) => [a, b, Math.hypot(a[0] - b[0], a[1] - b[1])])).filter(([, , d]) => d > 50 && d < 130).sort((a, b) => Math.hypot(a[0][0] + a[1][0] - 2 * (X + W / 2), a[0][1] + a[1][1] - 2 * (Y + H * 0.42)) - Math.hypot(b[0][0] + b[1][0] - 2 * (X + W / 2), b[0][1] + b[1][1] - 2 * (Y + H * 0.42)));
       // a pixel from a part's edge is no hold: both must be the same part 3 px to every side
       const held = async (f) => { if (!firm.has(f)) { let ok = true; for (const [u, v] of [[3, 0], [-3, 0], [0, 3], [0, -3]]) if (ok) ok = await tap(f[0] + u, f[1] + v) === f[2] || await tap(f[0] + u, f[1] + v) === f[2]; firm.set(f, ok); } return firm.get(f); };
-      let a, b; for (const p of pairs) if (await held(p[0]) && await held(p[1])) { [a, b] = p; break; }
+      for (const p of pairs) if (await held(p[0]) && await held(p[1])) { [a, b] = p; break; } }
       if (check(!!a, `on a phone the table has parts under two fingers (${new Set(found.map((f) => f[2])).size} found)`)) {
         const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, at = ([x, y], k) => { const s = 1 + 0.5 * k, r = 25 * Math.PI / 180 * k, u = x - mx, v = y - my; return [mx + s * (u * Math.cos(r) - v * Math.sin(r)) + 14 * k, my + s * (u * Math.sin(r) + v * Math.cos(r)) + 8 * k]; };
         await touch('touchStart', [a]); await touch('touchStart', [a, b]); for (let i = 1; i <= 24; i++) { await touch('touchMove', [at(a, i / 24), at(b, i / 24)]); await lib.sleep(16); } await touch('touchEnd', []); await settle(900); await shot('phone-table-turned');
