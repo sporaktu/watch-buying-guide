@@ -11,7 +11,7 @@ export const LOOK = {
   dayRing: 'day-ring',
   make({ M, metal, coil }) {
     const F = makeFinishes(M), named = (m, name) => { m.name = name; return m; }, frosted = frosting(M.maxAniso || 8, 256, 3);
-    const blasted = frosted(0xcccdd0, 0.5, 0.11, 'blasted bridges'), words = frosted(0x85868b, 0.55, 0.11, 'floors of the engraving'), edge = metal(0xc6c8cb, 0.24, 'polished bevels'), cuts = named(sweptCuts(F, { color: 0xc6c8cb, roughness: 0.3, dish: 0.5, relief: 0, tone: 0, line: 0.45 }), 'slanted cuts');
+    const blasted = frosted(0xb6b7ba, 0.64, 0.11, 'blasted bridges'), words = frosted(0x85868b, 0.55, 0.11, 'floors of the engraving'), edge = metal(0xc6c8cb, 0.24, 'polished bevels'), cuts = named(sweptCuts(F, { color: 0xc6c8cb, roughness: 0.3, dish: 0.5, relief: 0, tone: 0, line: 0.45 }), 'slanted cuts');
     const straight = named(F.brushed({ color: 0xb6b8bc, roughness: 0.3 }), 'brushed steel'), turned = named(F.grain({ color: 0xb4b6ba, roughness: 0.28 }), 'turned steel'), steel = metal(0xb4b6ba, 0.2, 'polished steel'), dark = metal(0x55575c, 0.2, 'dark polished steel'), strip = metal(0x55575c, 0.22, 'mainspring');      // the mainspring's shape carries its turns: a metal of its own
     const gilt = named(F.grain({ color: 0xedc97f, roughness: 0.32 }), 'gilt'), gold = metal(0xe2bd74, 0.2, 'gilt edges'), sunray = named(F.sunburst({ rays: 360, color: 0xb4b6ba, roughness: 0.28 }), 'barrel');
     const head = metal(0xdcdde0, 0.26, 'screw heads'), slotted = metal(0x5b5c62, 0.45, 'screw slots'), mirror = frosted(0xe9eaed, 0.36, 0.04, 'polished rings'), stone = F.ruby.clone(); stone.name = 'rubies'; stone.color.set(0x8a2458); stone.emissive.set(0x2c0a1c);
