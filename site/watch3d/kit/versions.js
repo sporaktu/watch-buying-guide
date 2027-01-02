@@ -10,12 +10,14 @@
 //            the hands are a unit of their own: watch3d/flat.js takes their pictures by hiding every other group of the watch
 //   dress    ({ M, renderer }) => { ...what every part is handed besides the usual, keep: [materials and sets of them that outlive a
 //            unit], dispose() }
+//   apart    optional, the file that takes the watch apart (kit/apart.js), by its path from kit/. Its makeParts() is given the parts as they are worn
 //
 // A part is called with { M, renderer, frozen, report, model, ...dressed } (model is null for the fixed ones) and returns
 // { group, tick?(date, dt, camera), dispose?(), wear?(model) }. It never changes a shared material: it clones it first.
 import * as THREE from '../vendor/three.module.js';
+import { takenApart } from './taken-apart.js';
 
-export function inVersions({ size, models, fixed, units, dress }) {
+export function inVersions({ size, models, fixed, units, dress, apart: APART = null }) {
   /** frozen: the time is pinned for a screenshot. model: the reference to wear, the first version by default. */
   return async function build({ M, renderer, frozen = false, model }) {
     const group = new THREE.Group();
@@ -71,6 +73,10 @@ export function inVersions({ size, models, fixed, units, dress }) {
 
     const built = await make(fixed, group, head, null), worn = {};
     let wears = null, asked = 0, disposed = false;
+    const taken = APART && takenApart({
+      file: APART, group, sides: () => [...Object.values(built).map((p) => p.group), ...Object.values(worn).map((u) => u.group)],
+      given: () => ({ size, built, worn, model: wears, M, F: dressed, frozen }),
+    });
     // A unit's entries in the report go when it does; the rest stay.
     const account = () => {
       for (const key of Object.keys(report)) delete report[key];
@@ -88,6 +94,7 @@ export function inVersions({ size, models, fixed, units, dress }) {
       const ticket = ++asked;
       const next = await Promise.all(Object.keys(units).filter((n) => !worn[n] || worn[n].key !== units[n].key(m)).map((n) => makeUnit(n, m)));
       if (ticket !== asked || disposed) { next.forEach(release); return false; }
+      if (taken && !await taken.cleared(() => ticket === asked && !disposed)) { next.forEach(release); return false; }
       for (const u of next) { if (worn[u.name]) release(worn[u.name]); worn[u.name] = u; group.add(u.group); }
       for (const p of Object.values(built)) if (p.wear) p.wear(m);
       wears = m;
@@ -97,13 +104,14 @@ export function inVersions({ size, models, fixed, units, dress }) {
     await setModel(find(model) || models[0]);
 
     const all = () => [...Object.values(built), ...Object.values(worn).flatMap((u) => Object.values(u.parts))];
-    const tick = (date, dt, camera) => { for (const p of all()) if (p.tick) p.tick(date, dt, camera); };
+    const tick = (date, dt, camera) => { for (const p of all()) if (p.tick) p.tick(date, dt, camera); if (taken) taken.tick(date, dt, camera); };
     // The stage frees the group. A part that keeps anything on the graphics card outside its group frees it in its own dispose().
     const dispose = () => {
       disposed = true; asked++;
+      if (taken) taken.dispose();
       for (const p of all()) if (p.dispose) p.dispose();
       if (undress) undress();
     };
-    return { group, tick, press: [], report, dispose, setModel, get model() { return wears.ref; } };
+    return { group, tick, press: [], report, dispose, setModel, ...(taken ? { apart: taken.apart } : {}), get model() { return wears.ref; } };
   };
 }

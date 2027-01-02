@@ -10,6 +10,7 @@
 //
 // An item is one line of the list: { n, name, kit, far, along, late, pieces, flat }
 //   far, along   how far it goes when its step is done, and which way: 'front', 'back', 'stem' or 'still'. late: along the stem, but only at the end.
+//   dip          along the stem: how far it comes across to the stem's own line once it is clear, where a watch's crown does not stand on it.
 //                What is the watch's own (not `calibre`) then goes on as far as the movement's outermost part does, so the air between them stays
 //   pieces       where each of it is when the watch is together: { at: Matrix4, solids: [[geometry, material, Matrix4?]...] } for what is drawn
 //                with others of its material, or { at, object, own? } for an object with meshes of its own (own: its box, if that is not its shape's).
@@ -194,7 +195,7 @@ export function makeApart({ items, kits, name = 'parts', tick = null, rotor = nu
   /** Where a part is when the watch is apart by a, from where it is at home. In each step the last ones on leave first, and each starts when the one over it has room. */
   const moved = (item, a, out) => {
     const [w, c] = stepsOf(a), { along, far } = item, line = c > 0 ? LINE.get(item) : null, leave = (v, long) => Math.max(0, far - (1 - v) * long);
-    if (along === 'stem') out.set(far * ease(item.late ? clamp((c - 1 + LATE) / LATE) : clamp(w / SIDE)), 0, 0);
+    if (along === 'stem') { const k = item.late ? clamp((c - 1 + LATE) / LATE) : clamp(w / SIDE); out.set(far * ease(k), 0, item.dip ? item.dip * ease(clamp(2 * k - 1)) : 0); }
     else if (!item.calibre) out.copy(DIR[along]).multiplyScalar(far ? leave(clamp((w - SIDE * 0.6) / (1 - SIDE * 0.6)), reach.watch[along]) + (1 - (1 - c) ** 2) * (reach.calibre[along] + ROOM) : 0);
     else { const v = line ? clamp((c - 0.42) / 0.58) : c; out.copy(DIR[along]).multiplyScalar(far ? (line && line.k ? Math.max(0, far - line.low - (1 - v) * line.long) : leave(v, line && along === 'back' ? line.long : reach.calibre[along])) : 0); }
     if (line) { const up = ease(clamp(c / 0.25)) * LIFT * line.k, s = ease(clamp((c - 0.42) / 0.3)); out.addScaledVector(line.to, ease(clamp((c - 0.15) / 0.35))); out.z -= up + (line.h - up) * s; }
@@ -248,8 +249,8 @@ export function makeApart({ items, kits, name = 'parts', tick = null, rotor = nu
     for (const [item, list] of of) { const [X, Y] = at.get(item) || []; if (X === undefined) continue; for (const it of list) { const b = boxes.get(it), [x, y] = item.clump.at(it.i); it.table.p.set(X + x - (b.min.x + b.max.x) / 2, Y + y - (b.min.y + b.max.y) / 2, -b.min.z); } item.note = V(X, Y - item.clump.h / 2 - NOTE / 2, 0); item.room = Math.max(item.clump.w + GAP, LEAST); }
     state.sized = { aspect, w: s.w, h: s.h, all: { x0: mid[0] - w / 2, x1: mid[0] + w / 2, y0: mid[1] - h / 2, y1: mid[1] + h / 2 } }; return state.sized;
   }
-  /** The box of a piece where it is now, in the watch's frame. */
-  const part = (it) => box.copy(it.bent > 0.5 ? it.ownFlat : it.own).applyMatrix4(it.node.matrix);
+  /** The box of a piece where it is now, in the watch's frame. What lies on the table takes the room it was laid by: a rotor that hangs sweeps a whole circle, one that lies there is half of it. */
+  const part = (it) => box.copy(it.bent > 0.5 || (state.way === 'table' && !state.flight) ? it.ownFlat : it.own).applyMatrix4(it.node.matrix);
   /** The outermost corners of all that shows, or of those of it that `of` wants, in the watch's frame, for the camera to fit. */
   function corners(of = null) { const out = []; for (const it of pieces) { if (!it.shown || (of && !of(it))) continue; if (!it.bend) { for (const v of it.hull()) out.push(v.clone().applyMatrix4(it.node.matrix)); continue; } part(it); for (let k = 0; k < 8; k++) out.push(V(k & 1 ? box.max.x : box.min.x, k & 2 ? box.max.y : box.min.y, k & 4 ? box.max.z : box.min.z)); } return out; }
   /** A view from `dir`, `up` uppermost, in which every corner has its place in a window of this shape: { dir, dist, target, up }. */

@@ -51,6 +51,19 @@ const LISTS = {
     without: {}, touch: { '3230-201+3230-204': 0.1, '3230-201+3230-205': 0.1 }, weight: '3235-570', bearing: ['rotor-nut'],
     drives: ['auto-small-gold', 3.2],      // the wheel the rotor's own teeth are in mesh with, out to their tips, mm
   },
+  'datejust-36-126233': 'datejust-41-126300',      // the same calibre, in the same way
+  // Tudor publishes none either. Read on a strip-down of the MT5652, which has an hour hand of its own in place of the day: what only that one needs is left out, the day ring is put in
+  'tudor-royal-gold': {
+    calibre: 'mt5633',
+    lines: [['auto-bridge', 1], ['auto-cover', 1], ['balance-bridge', 1], ['balance-wheel', 1], ['barrel-arbor', 1], ['barrel-bridge', 1], ['barrel-cover', 1], ['barrel-drum', 1], ['cannon-pinion', 1], ['centre-bridge', 1], ['centre-wheel', 1],
+      ['click-spring', 1], ['crown-wheel', 1], ['date-bridge', 1], ['date-clips', 3], ['date-driver', 1], ['date-intermediate', 1], ['date-lever', 1], ['date-platform', 1], ['date-ring', 1], ['day-ring', 1], ['edge-lever-a', 1],
+      ['edge-lever-b', 1], ['escape-wheel', 1], ['fork-spring', 1], ['hairspring', 1], ['height-nut', 1], ['hour-wheel', 1], ['keyless-cover', 1], ['long-pinions', 2], ['main-plate', 1], ['mainspring', 1], ['minute-wheel', 1],
+      ['pallet-bridge', 1], ['pallet-fork', 1], ['ratchet', 1], ['reduction-1', 1], ['reduction-2', 1], ['reversers', 2], ['rotor', 1], ['rotor-screw', 1], ['screw-auto', 2], ['screw-balance', 2], ['screw-barrel', 3],
+      ['screw-centre', 2], ['screw-click', 1], ['screw-clips', 3], ['screw-crown', 1], ['screw-date-bridge', 3], ['screw-date-driver', 1], ['screw-fork', 1], ['screw-keyless', 2], ['screw-pallet', 2], ['screw-platform', 2],
+      ['screw-ratchet', 1], ['screw-train', 3], ['seconds-wheel', 1], ['setting-lever', 1], ['setting-wheel-large', 1], ['setting-wheel-minute', 1], ['setting-wheel-small', 1], ['shock-lower', 1], ['shock-upper', 1], ['stem', 1],
+      ['stem-pinion', 1], ['stem-pinion-hub', 1], ['stud-holder', 1], ['third-wheel', 1], ['train-bridge', 1], ['wheel-bush', 1], ['winding-pinion-upright', 1]],
+    without: {}, touch: { 'stem+stem-pinion': 0.1, 'stem+stem-pinion-hub': 0.1, 'stem-pinion-hub+wheel-bush': 0.15 }, weight: 'rotor', bearing: ['rotor-screw'], drives: ['reduction-1', 3.07],
+  },
 };
 
 const faults = [], bad = (t) => faults.push(t), { makeRenderer } = await import('./bake/node-page.mjs');
@@ -101,7 +114,8 @@ function clash(a, b, up = 0) {      // up: how much higher b is than where its s
   return worst;
 }
 
-for (const [id, L] of Object.entries(LISTS)) {
+for (const [id, own] of Object.entries(LISTS)) {
+  const L = typeof own === 'string' ? LISTS[own] : own;
   const { PARTS } = await import(path.join(W, 'calibres', `${L.calibre}.js`)), mine = new Map(PARTS.map((p) => [p.n, p])), t0 = performance.now();
   // ---- 1. the maker's list
   if (mine.size !== PARTS.length) bad(`${id}: a number is there twice in ${L.calibre}.js`);

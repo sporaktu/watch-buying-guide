@@ -374,6 +374,17 @@ export default (size) => {
 
   const DISC_INK = '#040302';                        // matt black, which the lamps lift to the print's own tone
   const SHADE = '58,52,34';        // [R] the shade along the opening's edge; the discs' own colour is the face's
+  /** A date about the middle, and a day's name on its circle about the watch's middle, at 12: mm. */
+  function writeDate(x, day) {
+    x.strokeStyle = DISC_INK;
+    const s = String(day), total = s.length * DATE.w + (s.length - 1) * DATE.gap;
+    [...s].forEach((ch, i) => { const x0 = -total / 2 + i * (DATE.w + DATE.gap); glyph(x, ch, x0, x0 + DATE.w, -DATE.cap / 2, DATE.cap / 2, DATE.stroke); });
+  }
+  function writeDay(x, name) {
+    x.strokeStyle = DISC_INK;
+    const set = setDay(name), t = DAY.stroke * (0.7 + 0.3 * set.k), h = DAY.cap / 2;
+    for (const [ch, mm, w] of set.at) onCircle(x, set.rm, mm / set.rm / DEG, () => glyph(x, ch, -w / 2, w / 2, -h, h, t));
+  }
   function dayDisc(aniso, DISC) {
     const X = 5.9, Y0 = 10.7, Y1 = 14, W = 2048, H = Math.round(W * (Y1 - Y0) / (2 * X)), k = W / (2 * X);
     const { c, x } = softCanvas(W, H), map = canvasTexture(c, aniso);
@@ -383,9 +394,7 @@ export default (size) => {
       const g = x.createRadialGradient(0, 0, D.dayR1 - 0.2, 0, 0, D.dayR1);
       g.addColorStop(0, `rgba(${SHADE},0)`); g.addColorStop(1, `rgba(${SHADE},0.4)`);
       x.fillStyle = g; x.fillRect(-X, Y0, 2 * X, Y1 - Y0);
-      x.strokeStyle = DISC_INK;
-      const set = setDay(name), t = DAY.stroke * (0.7 + 0.3 * set.k), h = DAY.cap / 2;
-      for (const [ch, mm, w] of set.at) onCircle(x, set.rm, mm / set.rm / DEG, () => glyph(x, ch, -w / 2, w / 2, -h, h, t));
+      writeDay(x, name);
       map.needsUpdate = true;
     };
     const P = [], N = [], U = [], idx = [], n = 32, r0 = D.dayR0 - 0.25, r1 = D.dayR1 + 0.25, half = D.dayHalf + 1.2;
@@ -407,9 +416,7 @@ export default (size) => {
         g.addColorStop(0, `rgba(${SHADE},${o})`); g.addColorStop(1, `rgba(${SHADE},0)`);
         x.fillStyle = g; x.fillRect(-w / 2, -h / 2, w, h);
       }
-      x.strokeStyle = DISC_INK;
-      const s = String(day), total = s.length * DATE.w + (s.length - 1) * DATE.gap;
-      [...s].forEach((ch, i) => { const x0 = -total / 2 + i * (DATE.w + DATE.gap); glyph(x, ch, x0, x0 + DATE.w, -DATE.cap / 2, DATE.cap / 2, DATE.stroke); });
+      writeDate(x, day);
       map.needsUpdate = true;
     };
     return { g: new THREE.PlaneGeometry(w, h).translate(cx, DATE_Y, D.discZ), map, draw };
@@ -532,7 +539,12 @@ export default (size) => {
       day: DAYS[+shown.split(' ')[0]], date: +shown.split(' ')[1], triangles, shadowCasterTriangles: casters, paintMs: [col.ms, srf.ms],
       pxPerMm: +(pixels / (2 * HALF)).toFixed(1), minuteStrokes: roman ? 60 : STROKES.length, daySpans: spans, rehautShows: [+mirror(D.dialR).toFixed(2), +mirror(D.rehautR).toFixed(2)],
     };
-    return { group, tick, dispose() { for (const o of mine) o.dispose(); } };
+    /** For the watch taken apart (apart.js): the plate with the hole for the hands, and what its back and its discs are made with. write.date(x, n) is at the middle of its window, [cx, DATE_Y]. */
+    const loosened = (hole) => {
+      const s = shape.clone(); s.holes.push(new THREE.Path().absarc(0, 0, hole, 0, TAU, true));
+      return { shape: s, plate: planarUV(new THREE.ShapeGeometry(s, 90), HALF).translate(0, 0, D.dialZ), ground: face.disc, days: DAYS, window: [(D.dateX0 + D.dateX1) / 2, DATE_Y], write: { date: writeDate, day: writeDay } };
+    };
+    return { group, tick, apart: loosened, dispose() { for (const o of mine) o.dispose(); } };
   }
 
   return { buildDial };

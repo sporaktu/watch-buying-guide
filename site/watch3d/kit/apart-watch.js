@@ -1,10 +1,11 @@
 // What the watches that can be taken apart have in common: the pieces of a watch's own shapes, a leather strap that straightens, and a movement's
-// shade and its rotor. A watch's apart.js says what its parts are, with these; kit/apart.js lays them out. Fetched only when asked for.
+// shade and its rotor; for a watch with a closed back its whole movement, and a metal bracelet's pieces. A watch's apart.js says what its parts are, with these; kit/apart.js lays them out. Fetched only when asked for.
 import * as THREE from '../vendor/three.module.js';
-import { lathe, rng } from './geo.js';
-import { rotorSwing } from './finishes.js';
+import { lathe, merge, rng } from './geo.js';
+import { rotorSwing, hairspring, beat } from './finishes.js';
+import { solidsOf } from './solids.js';
 import { movementShade } from './movement-shade.js';
-import { keep, batched, stepsOf } from './apart.js';
+import { keep, batched, stepsOf, itemsOf } from './apart.js';
 
 export const V = (x, y, z) => new THREE.Vector3(x, y, z), X = V(1, 0, 0), none = new THREE.Quaternion();
 const OUT = 16.5, ON = 62;                                     // mm: how far to the side the strap goes, and how much farther while the movement comes apart
@@ -120,8 +121,8 @@ const FLOOR = -2;         // mm in the calibre's own heights: below all of its p
  *  the movement by itself. calibre: its items (itemsOf). frame: the calibre's own measures into the watch's; seat: the height of its dial seat there. number, bearing: the list's
  *  numbers of the weight and of what comes off with it. weight, turning: the weight as it lies in its item, and in it what turns. rest: its turn as it hangs. swing: rotorSwing's
  *  figures. wall: a ring round the bridges' side that shades them. side: the name of the weight's upright faces. edges: how much
- *  brighter a face is along an edge it ends at, where the real part has a bevel too fine for its shape here. */
-export async function movementRig({ watch, calibre, frame, seat, number, bearing, weight, turning, rest, swing, wall, side = '', edges = 0, pause }) {
+ *  brighter a face is along an edge it ends at, where the real part has a bevel too fine for its shape here. foot: how much darker along the foot of a step. */
+export async function movementRig({ watch, calibre, frame, seat, number, bearing, weight, turning, rest, swing, wall, side = '', edges = 0, foot = 0, pause }) {
   const stand = new THREE.Object3D(), front = new THREE.Object3D(); stand.matrixAutoUpdate = front.matrixAutoUpdate = false; stand.matrix.copy(frame); front.matrix.makeTranslation(0, 0, seat);
   const rig = new THREE.Group(); rig.name = 'frames'; rig.add(stand, front); watch.add(rig); rig.updateWorldMatrix(true, true);
   const list = calibre.flatMap((i) => i.pieces.flatMap((p) => (p.solids || []).map(([geometry]) => ({ isMesh: true, geometry, matrixWorld: new THREE.Matrix4().multiplyMatrices(watch.matrixWorld, p.at), n: i.n }))));
@@ -135,7 +136,7 @@ export async function movementRig({ watch, calibre, frame, seat, number, bearing
   const sides = [uniformsOf(before), uniformsOf(behind)], now = { uPartsShade: { value: 1 } }, open = new THREE.DataTexture(new Uint8Array([0, 0, 255, 255]), 1, 1); open.needsUpdate = true;
   for (const k of ['uMvStill', 'uMvRotor', 'uMvFrame', 'uMvTurn', 'uMvAxis', 'uMvLamp', 'uMvSize', 'uMvTop']) now[k] = { value: sides[1][k].value };
   sides[0].uMvRotor = { value: open };
-  const more = (edge) => (s) => { Object.assign(s.uniforms, now, { uPartsEdge: { value: edge } }); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uPartsShade, uPartsEdge;').replace('reflectedLight.indirectSpecular *= mvAir;', 'mvAir = mix( 1.0, mvAir, uPartsShade ); mvLit = mix( 1.0, mvLit, uPartsShade );\n        float mvDown = vMv.z - uMvSize.z - uMvSize.y * texture2D( uMvStill, vMv.xy * uMvSize.x + 0.5 ).r; mvAir *= 1.0 + uPartsEdge * uPartsShade * smoothstep( 0.03, 0.2, mvDown ) * ( 1.0 - smoothstep( 0.6, 1.0, mvDown ) );\n        reflectedLight.indirectSpecular *= mvAir;'); };
+  const more = (edge) => (s) => { Object.assign(s.uniforms, now, { uPartsEdge: { value: edge }, uPartsFoot: { value: foot } }); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uPartsShade, uPartsEdge, uPartsFoot;').replace('reflectedLight.indirectSpecular *= mvAir;', `mvAir = mix( 1.0, mvAir, uPartsShade ); mvLit = mix( 1.0, mvLit, uPartsShade );\n        float mvDown = vMv.z - uMvSize.z - uMvSize.y * texture2D( uMvStill, vMv.xy * uMvSize.x + 0.5 ).r; mvAir *= 1.0 + uPartsEdge * uPartsShade * smoothstep( 0.03, 0.2, mvDown ) * ( 1.0 - smoothstep( 0.6, 1.0, mvDown ) ); mvAir *= 1.0 - uPartsFoot * uPartsShade * smoothstep( 0.04, 0.22, - mvDown );\n        reflectedLight.indirectSpecular *= mvAir;`); };
   const shaded = new Map(), shade = (mat, as = '', edge = edges) => { const key = `${mat.uuid}${as}`; if (!shaded.has(key)) { const c = behind.on(mat, { as }); shaded.set(key, batched(c, more(edge))); } return shaded.get(key); };
   for (const s of new Set(calibre.flatMap((i) => i.pieces.flatMap((p) => p.solids || [])))) s[1] = shade(s[1]);      // each once: the pieces of a part share theirs
   for (const o of turning.children) o.material = shade(o.material, side && o.name === side ? 'side' : '', 0);      // no edge of the works is the weight's; so give it metals of its own where `edges` is used
@@ -162,5 +163,68 @@ export async function movementRig({ watch, calibre, frame, seat, number, bearing
       api.dispose = () => { drop(); behind.dispose(); before.dispose(); open.dispose(); rig.removeFromParent(); };
       return api;
     },
+  };
+}
+
+// ------------------------------------------------------------------------------------------- a watch whose movement is seen only when it is taken apart, and its metal
+
+/** A fine thread as rings, for a wall at radius r between two heights; way: 1 for a wall that looks outward. */
+export const thread = (r, z0, z1, way) => { const p = []; for (let z = z0; z < z1 - 0.05; z += 0.14) p.push([r, z], [r - way * 0.07, z + 0.07]); p.push([r, z1]); return way > 0 ? p : p.reverse(); };
+
+/** One geometry of several that carry different data: what not all of them have is left out. */
+export function joined(list) {
+  const all = Object.keys(list[0].attributes).filter((k) => list.every((g) => g.getAttribute(k)));
+  for (const g of list) { for (const k of Object.keys(g.attributes)) if (!all.includes(k)) g.deleteAttribute(k); if (!g.index) g.setIndex([...Array(g.getAttribute('position').count).keys()]); }
+  if (list.length === 1) return list[0];
+  const g = merge(list); list.forEach((o) => o.dispose()); return g;
+}
+/** The shapes of a link or a piece of the clasp, [[geometry, material], ...], drawn with all others of the same material: without what only closes its joints
+ *  (userData.joint), and with steel (side) where it hides its sides (userData.inner). */
+export function pieceOf(shapes, side) {
+  const by = new Map();
+  for (const [g, m] of shapes) {
+    if (g.userData.joint) { g.dispose(); continue; }
+    const mat = g.userData.inner ? side : m; if (g.userData.inner) g.getAttribute('color').array.fill(1);
+    if (!by.has(mat)) by.set(mat, []); by.get(mat).push(g);
+  }
+  return [...by].map(([m, l]) => [joined(l), m]);
+}
+
+/** A disc's face as it is printed all round, n marks on it, the first where the window shows it, for the face that looks at the dial. across: mm over the picture.
+ *  turn: how the ring lies in the calibre's list. way: 1 when the next mark is anticlockwise of the last, seen from the dial. draw(x, i): mark i, in the dial's own mm. */
+export function printedRing({ M, across, ground, n, turn = 0, way = 1, draw, name }) {
+  const c = document.createElement('canvas'), N = Math.min(1536, 192 * (M.maxAniso || 8)); c.width = c.height = N; const x = c.getContext('2d'); x.fillStyle = ground; x.fillRect(0, 0, N, N);
+  for (let i = 0; i < n; i++) { x.setTransform(N / across, 0, 0, N / across, N / 2, N / 2); x.rotate(-turn - way * i * 2 * Math.PI / n); x.scale(1, -1); draw(x, i); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = M.maxAniso || 8; t.repeat.set(1 / across, -1 / across); t.offset.set(0.5, 0.5); t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return new THREE.MeshPhysicalMaterial({ map: t, roughness: 0.6, metalness: 0, name });
+}
+
+/** A calibre's movement for a watch that has no other: its items, its rotor held in its swing, and what moves in it. look: what the parts are made of, how they
+ *  lie on the table and what moves (families/datejust/look-3235.js). seat: the height of the calibre's zero in the watch. stem: how far the winding stem is drawn
+ *  out. printed(part, slot, way): the material of a printed face, or nothing. Add its `calibre` to the items, its `tick` to makeApart(), and give() it what that returns. */
+export async function movementOf({ parts: PARTS, look: LOOK, M, metal, watch, seat, stem = 18.5, printed = () => null, frozen, pause }) {
+  const spring = hairspring({ turns: 1, segs: 4 }), coil = spring.material; coil.name = 'hairspring'; spring.geometry.dispose();
+  const look = LOOK.make({ M, metal, coil }), frame = new THREE.Matrix4().makeRotationX(Math.PI).setPosition(0, 0, seat), dress = (p, slot, way) => printed(p, slot, way) || look.dress(p, slot, way);      // frame: the calibre's own measures into the watch's
+  const { weight: WEIGHT, bearing, rest, reach: r } = LOOK.rotor, turning = new THREE.Group(), weight = new THREE.Group(); turning.name = 'rotor weight'; turning.rotation.z = rest; weight.add(turning);
+  for (const [key, g] of Object.entries(solidsOf(PARTS.find((p) => p.n === WEIGHT)).shapes)) { const o = new THREE.Mesh(g, look.weight(...key.split(' '))); o.name = `oscillating weight, ${key.split(' ')[1]}`; o.castShadow = o.receiveShadow = true; turning.add(o); }
+  const wide = boxOf(turning), flat = {}, standing = new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), X);
+  for (const p of PARTS) {
+    if (p.axis === 'x') flat[p.n] = { q: standing };
+    else if (/screw/.test(p.name)) { const s = p.is.find((i) => i.k === 'solid'), l = p.is.filter((i) => i.k === 'lathe').flatMap((i) => i.p.filter((_, k) => k % 2)); flat[p.n] = { over: Math.max(...(s ? s.z : [0])) >= Math.max(0, ...l) - 1 }; }      // on their heads, as a watchmaker stands them
+    else if (p.side === 1) flat[p.n] = { over: true };         // the dial's side up
+  }
+  const calibre = await itemsOf(PARTS, { frame, dress, own: { [WEIGHT]: { object: weight, own: new THREE.Box3(V(-r, -r, wide.min.z), V(r, r, wide.max.z)), ownFlat: wide } }, flat, pause });
+  for (const i of calibre) { const s = LOOK.stemParts[i.n]; if (s) { i.far = s === true ? stem : s; i.late = s !== true; } }
+  const rig = await movementRig({ watch, calibre, frame, seat, number: WEIGHT, bearing, weight, turning, rest, pause, ...LOOK.rig });
+  let api = null; const turn = (n, a) => { const p = api.pieces.find((q) => q.item === api.byName.get(n)); if (p) (p.turn ||= new THREE.Quaternion()).setFromAxisAngle(V(0, 0, 1), a); };
+  return {
+    calibre,
+    /** The balance, the train it lets go, and in the movement by itself the rotor, which the reader can hold. */
+    tick(date, dt, camera, { state }) {
+      const alive = state.way === 'movement' && !state.flight, clock = date.getTime() / 1000 % 3600, swing = frozen || !alive ? 0 : beat(date, 4).swing, s = alive && !frozen ? Math.floor(clock * 8) / 8 : 0;
+      spring.userData.wind(2.3 * swing); for (const [n, a] of LOOK.moves(swing, 2 * Math.PI * s / 60)) turn(n, a);
+      rig.tick(dt, camera, { state, frozen });
+    },
+    give: (parts) => (api = rig.give(parts)),
   };
 }

@@ -114,7 +114,10 @@ export default (size) => {
     const group = new THREE.Group();
     group.name = 'clasp';
     const metal = trim(model);
+    const filled = (apart = false) => {
     const parts = { brushed: [], polished: [], sides: [], bright: [], gold: [], groove: [], dark: [] };
+    /** All that was made since the last call is of this piece of the clasp: for the watch taken apart (apart.js). */
+    const is = (piece) => { for (const list of Object.values(parts)) for (const g of list) g.userData.piece ??= piece; };
 
     /** A piece between x0 and x1 (numbers or functions of y); finish of its skin; which of its sides are the clasp's own. */
     function add(finish, x0, x1, prof, shade, { a = HAIR, b = HAIR, crown = 0, nTop = 2, u = 0 } = {}) {   // a polished piece is satin inside
@@ -122,7 +125,7 @@ export default (size) => {
       const g = piece(prof, shade, f(x0), f(x1), { a, b, crown, nTop, uRef: [MID, C.end + C.bow, u], satinUnder: finish === 'polished' ? [0, -1] : null });
       parts[finish].push(...g.skin);
       parts.brushed.push(...g.under);
-      [a, b].forEach((e, end) => parts[e.bright ? 'sides' : finish].push(sideFace(g.G, end ? 1 : -1, e.rings, e.bright ? 0.95 : 0.3)));
+      [a, b].forEach((e, end) => { const f = sideFace(g.G, end ? 1 : -1, e.rings, e.bright ? 0.95 : 0.3); f.userData.inner = !e.bright; parts[e.bright ? 'sides' : finish].push(f); });
       return g;
     }
     /** The same piece on both sides of the clasp: x from the inner edge to the outer one. */
@@ -141,6 +144,7 @@ export default (size) => {
       pair('brushed', G, C.half - C.wall - 0.035, p, g);
       const q = profile(y0, at(C.tongue), face, low, { r: 0.4, rLow: 0.3 });
       add(C.tongueFinish, -IN, IN, q, greys(q, face, low, 0.9));
+      is('end piece');
     }
     // --- the two satin blocks beside the shield, and the cover's strips: a wall with a thin roof run up to the middle.
     // The two overlap by 0.3 and share one top curve, so no joint shows between them; only the end piece has one. ---
@@ -148,6 +152,7 @@ export default (size) => {
       const p = profile(y0, y1, face, foot, { r, rLow: 0.25 }), low = down(C.roof + 0.6), q = profile(y0, y1, face, low, { r });
       pair('brushed', C.half - C.wall, C.half, p, greys(p, face, foot, 0.95), true, { a: SHUT });
       pair('brushed', C.strip + 0.05, C.half - C.wall + 0.3, q, greys(q, face, low, 0.35), false, { b: SHUT });
+      is(y1 === C.y1 ? 'cover' : 'catch');
     }
     // --- the polished middle: bar, shield plate, and the cover's long plate, sunk at the lip and proud further on ---
     {
@@ -156,20 +161,24 @@ export default (size) => {
       add('polished', -C.strip, C.strip, p, greys(p, bar, low, 0.4), { a: SOFT, b: SOFT, nTop: 6, crown: 0.06 });
       const plate = (y) => outer(y) + 0.02, q = profile(at(C.plate[0]), at(C.plate[1]), plate, low, { r: 0.14, step: 0.7 });
       add('polished', -C.strip, C.strip, q, greys(q, plate, low, 0.4), { a: SOFT, b: SOFT, nTop: 6, crown: 0.06 });
+      is('catch');
       const long = (y) => outer(y) - 0.3 + 0.42 * smooth((y - at(C.lip[1])) / 5.5), roof = down(C.roof);
       const w = profile(at(C.lip[1] - 0.5), C.y1 - 0.02, long, roof, { r: 0.12 });
       // the lip throws its shadow on the start of the plate
       const shade = greys(w, long, roof, 0.55).map((v, i) => v * (0.45 + 0.55 * smooth((w[i][0] - at(C.lip[1]) + 0.1) / 0.9)));
       add('polished', -C.strip, C.strip, w, shade, { a: SOFT, b: SOFT, nTop: 6, crown: 0.1 });
+      is('cover');
     }
     // --- what is seen down the gaps, and between the blocks and the cover ---
     {
       const top = down(0.75), low = down(2.9), p = profile(at(C.under), at(C.lip[1] + 1.4), top, low, { r: 0.1 });
-      add('brushed', -C.half + C.wall + 0.03, C.half - C.wall - 0.03, p, p.map(([y, o]) => (o > top(y) - 0.3 ? 0.3 : 0.8)));
+      add('brushed', -C.half + C.wall + 0.03, C.half - C.wall - 0.03, p, p.map(([y, o]) => (o > top(y) - 0.3 ? (apart ? 0.8 : 0.3) : 0.8)));
+      is('end piece');
       // the T-fit's slide, which carries the 12 o'clock half's last pin under the open end of the cover
       const st = down(C.roof + 0.65), sl = () => -1.25, q = profile(INSIDE.slide, C.y1 - 0.12, st, sl, { r: 0.12, rLow: 0.3 }), g = greys(q, st, sl, 0.8);
       pair('brushed', G, C.half - C.wall - 0.05, q, g);
       add('brushed', -IN, IN, q, g);
+      is('slide');
     }
 
     // --- the gold shield on its plate, and the lip with the notch for its point ---
@@ -197,7 +206,9 @@ export default (size) => {
       notch.sort((p, q) => p[0] - q[0]);
       const S = C.strip, lip = [[-S, base], ...notch, [S, base], [S, -base], [-S, -base]];
       parts.bright.push(setDown(bevelPlate(lip, -0.55, 0.1, 0.09), mid, 0));
+      is('catch');
       parts.dark.push(setDown(bevelPlate(notch, -0.6, -0.42, 0), mid, 0));
+      is('');          // it only closes the notch
     }
 
     // --- the blades and their hinge, seen from the wrist's side ---
@@ -224,18 +235,28 @@ export default (size) => {
             (i, j, out) => { out[0] = at2(j) / 9; out[1] = i * 0.07; }, { flip: side < 0, color: (i, j, out) => { out[0] = out[1] = out[2] = 0.6; } }));
         }
       }
+      is('outer blade');
       const t2 = down(1.8), l2 = down(2.6), q = profile(INSIDE.narrow[0], HINGE, t2, l2, { r: 0.1 });
       add('brushed', -INSIDE.narrow[1], INSIDE.narrow[1], q, q.map(() => 0.6), { nTop: 1 });
       const L = INSIDE.pin, r = 0.8, oH = outer(HINGE) - 3.05;
       const pin = lathe([[[r, -L], [r, L]], [[r, L], [r * 0.8, L + 0.28], [r * 0.4, L + 0.42], [0, L + 0.46]], [[0, -L - 0.46], [r * 0.4, -L - 0.42], [r * 0.8, -L - 0.28], [r, -L]]], { segs: 28, shade: () => 0.95 });
       parts.sides.push(pin.rotateY(Math.PI / 2).translate(0, HINGE + 0.35, oH));
+      is('inner blade');
     }
     // --- pins in the polished sides: one near each end of the catch ---
     for (const [y, d] of [[at(1.55), 1.5], [at(C.cover + 1.6), 1.05]]) for (const side of [-1, 1]) {
       const x = side * (C.half + 0.022), turn = (g) => g.rotateY(side * Math.PI / 2).translate(x, y, outer(y) - d);
       parts.sides.push(turn(lathe([[[0.36, 0], [0.32, 0.03]], [[0.32, 0.03], [0, 0.03]]], { segs: 24, shade: () => 1 })));
       parts.dark.push(turn(lathe([[[0.45, 0.012], [0.35, 0.012]]], { segs: 24 }).toNonIndexed()));
+      is(d === 1.5 ? 'end piece' : 'cover');
     }
+    // the pins the two halves of the bracelet hang on, which nobody sees while it is together [E]
+    if (apart) for (const [y, piece] of [[MID - (BAND.head + BAND.head6) / 2, 'end piece'], [MID + (BAND.head + BAND.head6) / 2, 'slide']]) {
+      const half = C.half - C.wall - 0.1; parts.sides.push(lathe([[[0.45, -half], [0.45, half]]], { segs: 20, shade: () => 1 }).rotateY(Math.PI / 2).translate(0, y, 0)); is(piece);
+    }
+    return parts;
+    };
+    const parts = filled();
 
     const mats = { brushed: steel.band, polished: steel.cover, sides: steel.sides, bright: steel.round, gold: metal.satin, groove: metal.groove, dark: M.dark };
     const plate = coat(model);
@@ -259,7 +280,9 @@ export default (size) => {
     inner.position.set(0, (BAND.head - BAND.head6) / 2 - MID, solveBand().claspZ);
     group.add(inner);
     if (report) report.clasp = { triangles: total, length: +(C.y1 - C.y0).toFixed(1), width: C.half * 2 };
-    return { group };
+    /** For the watch taken apart (apart.js): the clasp's shapes made anew, each marked with its piece (userData.piece; '' for what only closes a gap), with the material it wears here. */
+    const apart = () => { inner.updateMatrix(); return { at: inner.matrix.clone(), y0: C.y0, shapes: Object.entries(filled(true)).flatMap(([f, list]) => list.map((g) => [g, mats[f]])) }; };
+    return { group, apart };
   }
 
   return { CLASP, buildClasp };

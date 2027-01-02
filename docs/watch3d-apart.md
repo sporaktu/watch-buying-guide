@@ -7,7 +7,8 @@ each watch, even if it has a closed case back. I want there also to be a view of
 |---|---|---|---|
 | Farer Resolute III | La Joux-Perret G101 (`calibres/g101.js`) | 59 in 80 pieces | glass |
 | Farer Pembroke III | Sellita SW221-2 (`calibres/sw221.js`) | 63 in 72 pieces | closed |
-| Rolex Datejust 41, every version | Rolex 3235 (`calibres/3235.js`) | 79 in 98 pieces | closed |
+| Rolex Datejust 41 and 36, every version | Rolex 3235 (`calibres/3235.js`) | 79 in 98 pieces | closed |
+| Tudor Royal 40, every version | Tudor MT5633 (`calibres/mt5633.js`) | 71 in 89 pieces | closed |
 
 ## The button
 
@@ -45,7 +46,10 @@ One set of parts, laid out three ways. Nothing is modelled twice.
 | `site/watch3d/kit/apart-watch.js` | What the watches' own files share: the strap's pieces laid flat, gaskets, the movement's shade on both sides, and the rotor held in its swing |
 | `site/watch3d/kit/perlage-rings.js` | perlage with its spots in rings about a centre, for round plates |
 | `site/watch3d/watches/<id>/apart.js` | What the watch's own parts are (case, glass, dial, hands, strap), what each is made of, and its rotor weight |
-| `site/watch3d/families/datejust/apart.js`, `look-3235.js` | The same for a Datejust, whose versions change while it is apart; and what its calibre is finished in |
+| `site/watch3d/kit/swept-cuts.js` | The slanted cuts milled along the rim of Tudor's bridges |
+| `site/watch3d/kit/taken-apart.js` | For a watch with versions: brings the parts of the version worn, and puts them away before another is put on |
+| `site/watch3d/families/datejust/apart.js`, `look-3235.js` | The same as a watch's `apart.js`, for the Datejusts, 41 and 36; and what their calibre is finished in |
+| `site/watch3d/families/tudor-royal/apart.js`, `look-mt5633.js` | The same for the Tudor Royal 40 |
 | `site/watch3d/kit/apart-page.js`, `site/watch3d/apart.css` | The slider, the names and the pointer |
 
 The watch's `index.js` returns `apart: { make(join, pause), show, drop }`. `make` must bring `apart.js` with the `join` it is given, never with `import('./apart.js')`:
@@ -72,7 +76,8 @@ A closed case back changes nothing here: the watch then has no `movement.js`, an
 
 Plates of many levels have most of their edges too fine to bevel in the shape. `edges` in `movementRig` draws a brighter line there from the map of heights the shade already has. The
 Pembroke III has it at 0.5, set beside photographs; the Resolute III, whose plates are bevelled, has none. Anything that stands over all the works, as the rotor weight does, needs
-materials of its own, which get no such line.
+materials of its own, which get no such line. Below zero it is a darker line, and `foot` darkens the floor along the foot of a step: the Royal 40 has both, as the grooves on Tudor's
+bridges look in its maker's picture.
 
 ## What is an estimate
 
@@ -92,6 +97,17 @@ and most other heights are estimates. Its size is not the 28.5 mm that is repeat
 known size, comes out at 30.5 mm across the plate's rim, within 2 percent. Thirty parts have a number that a seller's listing gives; the other 49 show a name and no number. Never seen in
 any photograph, and so drawn from what they must do: the undersides of most bridges, and the teeth of some pinions. Nor were a bore and a thread of the case, the underside of the hands, or a
 Datejust 41's own case-back seal; the case's inside follows photographs of 36 mm watches. The rotor's underside and its own gear follow one frame of a film: 54 teeth, good to one tooth.
+
+The Datejust 36 has the same calibre and the same insides, drawn to its own case. Its date window stands 0.8 mm nearer the middle than the 41's, as measured on Rolex's pictures, while the date ring is
+one and the same: the two are only seen together while the watch is whole, when its own date is drawn.
+
+Tudor publishes one picture of the MT5633 from the back and nothing else, and no photograph of one taken apart was found. Its parts are traced from a photographed strip-down of its sister, the
+MT5652, in the same way as the 3235, and the rotor, the bridges' finish and the engraving from Tudor's picture. Left out is what only the sister has: the wheels of its second time zone. The works
+that move the day are on no photograph and only the day ring itself is there; its shape is the watch's own. Most heights are estimates. Its size, 30.8 mm across, follows from the date figures, which must
+stand behind the window of the dial; sources give 30.8 and 31.8. Tudor's numbers for the parts are not known, so their cards show names only.
+
+In the Royal 40 the winding stem comes out 1.1 mm nearer the back than the crown: the crown's height in the watch and the height of the movement are both estimates. Crown and tube move onto the stem's
+line as they leave the case (`dip` in `kit/apart.js`).
 
 ## Checks
 

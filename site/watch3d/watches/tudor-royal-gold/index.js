@@ -19,4 +19,4 @@ export const about = {
   options: { axes, models, reimagined },
 };
 
-export const build = royal(size, [...models, ...reimagined]);
+export const build = royal(size, [...models, ...reimagined], { apart: true });
