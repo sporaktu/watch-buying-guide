@@ -81,6 +81,15 @@ try {
   { const a = start('waits', 'a'); await until(() => lines().includes('a open')); const b = start('good', 'b', { WATCH3D_WAIT: '0' }); await b.end; say(b.code === 1 && /another check's browser is on the graphics card: check\.mjs/.test(b.text) && !lines().includes('b open'), 'with WATCH3D_WAIT=0 the second is refused at once');
     const c = start('good', 'c'); await until(() => /waiting/.test(c.text)); a.child.kill('SIGKILL'); await c.end; say(c.code === 0 && lines().includes('c open'), 'when the first is killed the second has its turn'); await sweep(); }
   { const a = start('waits', 'a'); await until(() => lines().includes('a open')); const b = start('good', 'b', { WATCH3D_RENDERER: 'software' }); await b.end; say(b.code === 0, 'one that draws without the card does not wait'); a.child.kill(); await a.end; await sweep(); }
+  { // watch3d-shot.mjs starts a browser of its own: the stand-in never tells it its port, so it waits there until it is stopped
+    const json = path.join(tmp, 'shot.json'), shot = (more = {}) => { const child = spawn(process.execPath, [path.join(path.dirname(LIB), 'watch3d-shot.mjs'), path.join(tmp, 'shot.png'), json, 'http://127.0.0.1/', '60', 'http://127.0.0.1/', browser, '--enable-gpu'], { env: { ...env, ...more }, stdio: 'ignore' }); return { child, end: new Promise((resolve) => child.on('exit', (code, signal) => resolve(code ?? signal))) }; };
+    const told = () => { try { return JSON.parse(readFileSync(json, 'utf8')).problem; } catch { return ''; } };
+    for (const signal of ['SIGTERM', 'SIGKILL']) {
+      rmSync(json, { force: true }); const it = shot(); await until(() => left().length >= 3); const had = left().length; it.child.kill(signal); await it.end; if (signal === 'SIGKILL') await until(() => !left().length, 6000); const l = left();
+      say(had >= 3 && !l.length && (signal === 'SIGKILL' || told() === 'stopped by SIGTERM'), `watch3d-shot.mjs stopped by ${signal} leaves nothing${l.length ? ' (left: ' + l.join(', ') + ')' : ''}`); await sweep();
+    }
+    const a = start('waits', 'a'); await until(() => lines().includes('a open')); const code = await shot({ WATCH3D_WAIT: '0' }).end; say(code === 1 && /another check's browser is on the graphics card: check\.mjs/.test(told()), 'watch3d-shot.mjs takes its turn too'); a.child.kill('SIGKILL'); await a.end; await until(() => !left().length, 6000); await sweep();
+  }
   { // a browser of an older copy of the tools, whose check is gone
     const old = spawn('/bin/sh', ['-c', `"${browser}" "--user-data-dir=${path.join(profiles, `${card}-old`)}" 2>/dev/null & sleep .3`], { stdio: 'ignore' }); await new Promise((r) => old.on('exit', r));
     const b = start('good', 'b'); await b.end; say(b.code === 1 && /a check that has ended is still on the graphics card: process \d+/.test(b.text), `one left by an older copy is named, not drawn beside (${b.text.trim().split('\n').pop()})`); await sweep(); }
