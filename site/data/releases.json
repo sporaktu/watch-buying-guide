@@ -1,5 +1,13 @@
 [
  {
+  "id": 383,
+  "date": "2027-01-01",
+  "title": "Search boxes above the phone keyboard",
+  "notes": [
+   "On a phone, a search or price box now stays above the keyboard, with the matches under it."
+  ]
+ },
+ {
   "id": 384,
   "date": "2027-01-01",
   "title": "The Rolex Datejust 41 taken apart",

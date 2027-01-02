@@ -594,9 +594,11 @@ export function makeRoom({ stage, view, info, rows, current, count, filters, act
   /** Draws it anew, once for all that changed in this turn. */
   function sync() { if (due) return; due = true; queueMicrotask(() => { due = false; if (wide.matches) draw(); }); }
   addEventListener('resize', () => { if (!wide.matches) { shut(); return; } shut(); resizing = true; draw(); resizing = false; });
-  wide.addEventListener('change', () => { list.close(); shut(); at = goal = null; if (wide.matches) draw(); else if (now.handle) now.handle.reframe(); });
+  // A keyboard that shrinks the page itself changes these answers too: the list being typed in stays through that.
+  const drop = () => { if (!list.typing) list.close(); };
+  wide.addEventListener('change', () => { drop(); shut(); at = goal = null; if (wide.matches) draw(); else if (now.handle) now.handle.reframe(); });
   short.addEventListener('change', () => draw());   // it shows the list price alone (room.css), and the rest under All prices
-  for (const m of [upright, lying]) m.addEventListener('change', () => { list.close(); shut(); for (const s of Object.values(sides)) s.close(); act.aside(false); at = goal = null; fitted = ''; stage.style.removeProperty('--band'); if (wide.matches) draw(); });
+  for (const m of [upright, lying]) m.addEventListener('change', () => { drop(); shut(); for (const s of Object.values(sides)) s.close(); act.aside(false); at = goal = null; fitted = ''; stage.style.removeProperty('--band'); if (wide.matches) draw(); });
   document.fonts.ready.then(sync);
   document.addEventListener('wbm-prices', () => list.refresh());
   sync();

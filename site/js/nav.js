@@ -13,6 +13,7 @@ import { PAGES, pathOf } from './pages.js';
 import { LAB } from './data/labs.js';
 import { ORDER, ensure, drawn, mod } from './sections.js';
 import { data } from './data.js';
+import { keyboard, watchKeyboard } from './keyboard.js';
 
 export function start(){
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -414,12 +415,24 @@ export function start(){
   head.append(el('b', '', 'Pages'), shut);
   dock.append(dockSecs, dockFind);
   let opener = null, mode = '', hushed = [];
-  // The search sheet ends where the on-screen keyboard begins, so the results are never under it.
+  // The search sheet ends where the on-screen keyboard begins, so the results are never under it. The Pages sheet does the same
+  // while one of its budget fields is typed in, and scrolls that field to its top.
   const vv = window.visualViewport;
+  let scrolled = null;   // where the Pages sheet stood before the keyboard moved it
   function fit(){
-    const on = vv && mode === 'find' && rail.classList.contains('open') && vv.scale < 1.01;
+    const open = vv && rail.classList.contains('open') && vv.scale < 1.01, room = open && keyboard();
+    const box = document.activeElement, typed = box.tagName === 'INPUT' && rail.contains(box), typing = !!room && mode === 'secs' && typed;
+    const on = (open && mode === 'find') || typing;
     rail.style.height = on ? vv.height + 'px' : ''; rail.style.top = on ? vv.offsetTop + 'px' : '';
+    rail.style.bottom = typing ? 'auto' : ''; rail.style.maxHeight = typing ? 'none' : '';
+    rail.classList.toggle('kb-low', on && typed && !!room && room.height < 400);
+    if (typing) {
+      if (scrolled === null) scrolled = rail.scrollTop;
+      const under = head.offsetHeight ? head.getBoundingClientRect().bottom : rail.getBoundingClientRect().top;
+      rail.scrollTop += box.getBoundingClientRect().top - under - 8;
+    } else if (scrolled !== null) { rail.scrollTop = scrolled; scrolled = null; }
   }
+  rail.addEventListener('focusin', fit); rail.addEventListener('focusout', () => setTimeout(fit, 80));
   function open(m){
     if (wide.matches) return;
     const was = rail.classList.contains('open');
@@ -471,7 +484,7 @@ export function start(){
     if (wide.matches) { rq.focus(); rq.select(); } else open('find');
   });
   wide.addEventListener('change', layout);
-  if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+  watchKeyboard(fit);
 
   rail.append(head, find, res, hint, secs, said);
   document.body.append(rail, shade, dock);

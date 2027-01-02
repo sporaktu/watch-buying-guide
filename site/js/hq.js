@@ -15,6 +15,7 @@ import { pathOf } from './pages.js';
 import { setAddress } from './sections.js';
 import { data } from './data.js';
 import { usdNodes } from './usd.js';
+import { keyboard, watchKeyboard } from './keyboard.js';
 import { WORLD, TURN, NEAREST, scaleAt, metres, unflat, radius, frame, readMap, pinsOf, clusterer, fan } from './hq-geo.js';
 
 // How near the map goes for a town, for a country with one office, for an office whose street is known, and for one known by its town.
@@ -576,7 +577,19 @@ export async function init(){
   }
   const take = i => { const e = hits[i]; if (!e) return; q.value = ''; shut(); q.blur(); e.go(); };
   q.addEventListener('input', search); q.addEventListener('focus', () => { if (q.value) search(); });
-  q.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== q) shut(); }, 80));
+  // With a phone's keyboard up and the box or its matches too low for it, the box goes to the top of what is left and the
+  // matches take the rest (.hq-find.kb in hq.css).
+  const finder = q.parentElement;
+  function raise(){
+    const room = document.activeElement === q && keyboard();
+    const low = !!room && (finder.classList.contains('kb') || room.top > 0 || q.getBoundingClientRect().bottom + 150 > room.height);
+    finder.classList.toggle('kb', low);
+    finder.style.top = low ? `${room.top}px` : '';
+    found.style.maxHeight = low ? `${room.height - q.offsetHeight}px` : '';
+  }
+  let unwatch = null;
+  q.addEventListener('focus', () => { unwatch = unwatch || watchKeyboard(raise); raise(); });
+  q.addEventListener('blur', () => setTimeout(() => { if (document.activeElement === q) return; if (unwatch) unwatch(); unwatch = null; raise(); shut(); }, 80));
   q.addEventListener('keydown', e => {
     const n = hits.length;
     if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !found.hidden && n) { e.preventDefault(); point((on + (e.key === 'ArrowDown' ? 1 : n - 1)) % n); }
