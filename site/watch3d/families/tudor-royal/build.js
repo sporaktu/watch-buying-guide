@@ -21,6 +21,7 @@
 //   finish.js    the metals. trim(metal) is what the bezel, the crown, the slim rows and the clasp's shield are made of: 'gold',
 //                'steel', or the gold of a plated watch, whose other steel wears a coat of it; a face's markers and hands have their own, gold, steel or blue (faces.js).
 //   rooms.js     what the steel mirrors: a room for each kind of face.
+//   apart.js     the watch taken apart, with the parts of its movement (calibres/mt5633.js); look-mt5633.js: what those are made of. Fetched only when asked for.
 import { inVersions } from '../../kit/versions.js';
 import { coatOf, makeSteel, makeTrims } from './finish.js';
 import { faceOf } from './faces.js';
@@ -41,9 +42,9 @@ const UNITS = {
   band: { key: (m) => m.metal, parts: () => [['bracelet', () => import('./bracelet.js'), 'buildBracelet'], ['clasp', () => import('./clasp.js'), 'buildClasp']] },
 };
 
-/** The build() of a watch: size as sizeOf() makes it (its dims.js), models the versions it is sold in (its models.js). */
-export const royal = (size, models) => inVersions({
-  size, models, fixed: FIXED, units: UNITS,
+/** The build() of a watch: size as sizeOf() makes it (its dims.js), models the versions it is sold in (its models.js). apart: it can be taken apart (apart.js). */
+export const royal = (size, models, { apart = false } = {}) => inVersions({
+  size, models, fixed: FIXED, units: UNITS, apart: apart ? '../families/tudor-royal/apart.js' : null,
   dress({ M, renderer }) {
     const steel = makeSteel(M, renderer), trims = makeTrims(M, steel);
     // coat(model): what the steel of the case, the back and the band wears, for a watch plated all over (finish.js); null on every one Tudor sells.

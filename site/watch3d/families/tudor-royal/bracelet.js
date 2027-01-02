@@ -137,6 +137,8 @@ export default (size) => {
     return { steel, dark };
   }
 
+  /** Marks for the bracelet taken apart (apart.js): what only closes the joint to the next piece, and a side that is dark because the next row stands before it. */
+  const joint = (g) => { g.userData.joint = true; return g; }, inner = (g) => { g.userData.inner = true; return g; };
   const SIDE_HAIR = sideHair(HAIR), SIDE_GOLD = { ...sideHair(GOLD_EDGE), n: 3 }, SIDE_BRIGHT = sideBright(EDGE, DOME, { n: 4, rings: 3 });
 
   /** One normal all over a flat side face that leans by `slope`: on the tapering links the kit's rings do not agree, and a mirror shows it. */
@@ -160,7 +162,7 @@ export default (size) => {
       g.polished.forEach((face, end) => {
         const own = (i === 0 && end === 0) || (i === 4 && end === 1), edge = (y) => (end ? at(y)[i].x1 : at(y)[i].x0);
         if (own) evenFace(face, g.G.rows, end ? 1 : -1, (edge(hi) - edge(lo)) / (hi - lo));
-        out[own ? 'polished' : 'brushed'].push(face);
+        out[own ? 'polished' : 'brushed'].push(own ? face : inner(face));
       });
       if (screws && i !== 2) {
         const side = i === 0 ? -1 : 1, x = (side < 0 ? at(0)[0].x0 : at(0)[4].x1) + side * (domeAt(g.G, side, 0, 0, DOME) + 0.004);
@@ -174,18 +176,49 @@ export default (size) => {
     return out;
   }
 
-  function goldLink(prof, first) {
+  function goldLink(prof, first, which = [1, 3]) {
     const out = { brushed: [], polished: [], gold: [], dark: [] };
     const top = B.goldUp;
     // the ends stand in a gap 1.2 wide and 0.9 deep: darker the further down
     const shade = prof.map(([y, z]) => { const end = Math.min(first ? 9 : y + B.goldOver, P + B.goldOver - y); return end > GOLD_END ? 1 : 0.42 + 0.58 * smooth((z - 0.2) / (top - 0.35)); });
     const rows = rowsAt(B.widthClasp);
-    for (const i of [1, 3]) {
+    for (const i of which) {
       const g = piece(prof, shade, () => rows[i].x0, () => rows[i].x1, { a: SIDE_GOLD, b: SIDE_GOLD, crown: 0.07, nTop: 4, satinUnder: [0, -1] });
       if (prof.bow) for (const one of [...g.skin, ...g.polished]) evenBow(one, prof.bow);
       out.gold.push(...g.skin, ...g.polished); out.brushed.push(...g.under);
     }
     return out;
+  }
+
+  /**
+   * The bracelet piece by piece, for the watch taken apart (apart.js): [{ half: 0 (12 o'clock) | 1, k, kind: 'steel' | 'slim' | 'slot', loose: it can be taken
+   * out to fit a wrist, at: its place in the watch, shape }]. A steel link is its three pieces with the bridges between them, a slim one each side by itself, each
+   * about its own pin. Here the links are straight, without the bow their tops are given round the wrist (TRICK above), so those of one width share a shape.
+   */
+  function linkPieces({ L12, L6 } = solveBand()) {
+    const level = (q) => Object.assign(profile(q), { bow: q }), steel = () => level({ y0: -B.steelOver - R, y1: P + B.steelOver + R, up: R, down: R, rt: R, ru: R, a: 0, b: 0 });
+    const slim = () => level({ y0: -B.goldOver, y1: P + B.goldOver, up: B.goldUp, down: B.goldDown, rt: GOLD_END, ru: GOLD_HEEL, a: 0, b: 0, nArc: 6 });
+    const shapes = new Map(), out = [], one = (key, make) => { if (!shapes.has(key)) shapes.set(key, make); return key; };
+    for (const [half, L] of [L12, L6].entries()) {
+      const N = L.pins.length - 1, turn = new THREE.Matrix4().makeRotationZ(half * Math.PI);
+      for (let k = 0; k < N; k++) {
+        const at = turn.clone().multiply(new THREE.Matrix4().makeTranslation(0, L.pins[k][0], L.pins[k][1])).multiply(new THREE.Matrix4().makeRotationX(L.heading[k]));
+        if (metalOf(k) === 'steel') {
+          const loose = k > N - 1 - 2 * SCREWS[half], s = L.s[k];
+          out.push({ half, k, kind: 'steel', loose, at, shape: one(`steel ${bandWidth(s).toFixed(2)} ${bandWidth(s + P).toFixed(2)} ${loose}`, () => steelLink(s, steel(), loose, rng(284013))) });
+          continue;
+        }
+        const kind = k ? 'slim' : 'slot', shape = one(kind, () => goldLink(k ? slim() : slotProfile(L12, 0), !k, [3]));
+        for (const side of [-1, 1]) out.push({ half, k, kind, side, loose: false, at: at.clone().multiply(new THREE.Matrix4().makeTranslation(side * B.goldX, 0, 0)), shape });
+      }
+    }
+    /** One of the shapes, by finish, lit as a piece that lies free: the dark of the joints it stands in round the wrist is all but gone. */
+    const made = (key) => {
+      const g = shapes.get(key)(), across = key === 'slim' || key === 'slot' ? -B.goldX : 0;
+      for (const list of Object.values(g)) for (const o of list) { if (across) o.translate(across, 0, 0); const c = o.getAttribute('color'); if (c) for (let i = 0; i < c.array.length; i++) c.array[i] = 1 - 0.35 * (1 - c.array[i]); }
+      return g;
+    };
+    return { list: out, made };
   }
 
   function buildBracelet({ M, report, steel: metals, model, trim, coat = () => null }) {
@@ -212,7 +245,7 @@ export default (size) => {
         // the dark bar that shuts the steel joint (or the one at the case) in the middle of this gold piece, right across
         if (!steel && k < N - 1) {
           const w = bandWidth(L.s[k] + P / 2) / 2 - 0.22;
-          g.dark.push(bar(-w, w, [P / 2, 0], BAR[0], { segs: 12 }));
+          g.dark.push(joint(bar(-w, w, [P / 2, 0], BAR[0], { segs: 12 })));
         }
         for (const f of Object.keys(parts)) for (const one of g[f]) parts[f].push(place(one, k));
       }
@@ -253,8 +286,14 @@ export default (size) => {
       });
       report.warnings.push(...failures.map(f => `bracelet: ${f}`));
     }
-    return { group, loops: [L12, L6] };
+    /** For the watch taken apart (apart.js): linkPieces(), each with its shapes and the materials they wear here, [[geometry, material], ...]. */
+    const apart = () => {
+      const { list, made } = linkPieces({ L12, L6 }), worn = new Map();
+      for (const { shape } of list) if (!worn.has(shape)) worn.set(shape, Object.entries(made(shape)).flatMap(([f, all]) => all.map((g) => [g, mats[f]])));
+      return list.map((l) => ({ ...l, shapes: worn.get(l.shape) }));
+    };
+    return { group, loops: [L12, L6], apart };
   }
 
-  return { BRACELET, buildBracelet };
+  return { BRACELET, buildBracelet, linkPieces };
 };

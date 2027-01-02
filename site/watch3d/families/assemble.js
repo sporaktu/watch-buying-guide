@@ -2,6 +2,7 @@
 // the Datejust (datejust/build.js) and of the Explorer (explorer/build.js). What the parts are is theirs; here is only how they are
 // put together, taken off and freed.
 import * as THREE from '../vendor/three.module.js';
+import { takenApart } from '../kit/taken-apart.js';
 
 /**
  * The build() of a watch. size: its measurements and what follows from them (datejust/size.js). models: the versions it is sold in,
@@ -85,6 +86,10 @@ export function assemble(size, models, { parts: PARTS, units: UNITS, finish, aft
       report.parts = [...Object.keys(built), ...units.flatMap((u) => Object.keys(u.parts))];
     };
     const all = () => [...Object.values(built), ...Object.values(worn).flatMap((u) => Object.values(u.parts))];
+    const taken = APART && takenApart({
+      file: APART, group, sides: () => [...Object.values(built).map((p) => p.group), ...Object.values(worn).map((u) => u.group)],
+      given() { const G = dressed(wears.material); return { size, built, worn, model: wears, M: G.M || M, F: G, frozen }; },
+    });
     const find = (ref) => models.find((m) => m.ref === (ref && ref.ref ? ref.ref : ref));
     /** Puts the watch in another version. False when it is not one that is sold, or when a later wish has overtaken this one. */
     const setModel = async (ref) => {
@@ -93,38 +98,24 @@ export function assemble(size, models, { parts: PARTS, units: UNITS, finish, aft
       const ticket = ++asked;
       const next = await Promise.all(Object.keys(UNITS).filter((n) => !worn[n] || worn[n].key !== UNITS[n].key(m)).map((n) => makeUnit(n, m)));
       if (ticket !== asked || disposed) { next.forEach(release); return false; }
-      if (making) { await making.catch(() => null); if (ticket !== asked || disposed) { next.forEach(release); return false; } apart.drop(); }
+      if (taken && !await taken.cleared(() => ticket === asked && !disposed)) { next.forEach(release); return false; }
       for (const u of next) { if (worn[u.name]) release(worn[u.name]); worn[u.name] = u; group.add(u.group); }
       for (const p of all()) if (p.wear) p.wear(m);
       wears = m;
       account();
       return true;
     };
-    // The watch taken apart, made when it is first asked for and for the version then worn. While its parts are shown the watch itself is not.
-    let parts = null, making = null;
-    const stand = (on) => { for (const g of [...Object.values(built).map((p) => p.group), ...Object.values(worn).map((u) => u.group)]) g.visible = on; };
-    const apart = APART && {
-      /** The parts, laid in the watch's group but not shown yet. join: brings a file by its path from kit/ (kit/load.js), which an import() here would have
-       *  fetched ahead with the watch's own files. pause(): awaited as they are made. */
-      make: (join, pause) => (making ||= join(APART).then((mod) => { const G = dressed(wears.material); return mod.makeParts({ size, built, worn, model: wears, M: G.M || M, F: G, watch: group, stand, frozen, join, pause }); }).then((p) => {
-        if (disposed) { p.dispose(); return null; }
-        parts = p; parts.root.visible = false; group.add(parts.root); return parts;
-      }).catch((err) => { making = null; throw err; })),
-      show(on) { stand(!on); if (parts) { parts.root.visible = parts.bodies.visible = parts.shown = on; } },
-      /** Put away: another version is put on, and its parts are others. */
-      drop() { apart.show(false); if (parts) parts.dispose(); parts = making = null; },
-    };
     await setModel(find(model) || models[0]);
 
-    const tick = (date, dt, camera) => { for (const p of all()) if (p.tick) p.tick(date, dt, camera); if (parts) parts.tick(date, dt, camera); };
+    const tick = (date, dt, camera) => { for (const p of all()) if (p.tick) p.tick(date, dt, camera); if (taken) taken.tick(date, dt, camera); };
     // The stage frees the group. A part that keeps anything on the graphics card outside its group frees it in its own dispose().
     const dispose = () => {
       disposed = true; asked++;
-      if (parts) parts.dispose();
+      if (taken) taken.dispose();
       for (const p of all()) if (p.dispose) p.dispose();
       for (const G of metals.values()) for (const m of G.made || []) m.dispose();
       undress();
     };
-    return { group, tick, press: [], report, dispose, setModel, ...(apart ? { apart } : {}), get model() { return wears.ref; } };
+    return { group, tick, press: [], report, dispose, setModel, ...(taken ? { apart: taken.apart } : {}), get model() { return wears.ref; } };
   };
 }
