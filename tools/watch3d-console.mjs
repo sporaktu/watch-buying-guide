@@ -11,6 +11,9 @@
 // Listens for 3 seconds after the watch shows unless told otherwise. REPORT=1 also prints the page handle's own
 // report (the lab page's window.__nav.report), when there is one. A failed bracelet check on the site page is a
 // console warning, so it fails this tool. Other settings: see tools/watch3d-browser.mjs.
+//
+// An address that asks for the watch taken apart (parts=exploded, movement or table, with wrist=0) has to show it so within PARTS seconds (default 30):
+// the watch stands there all the while, so without this a page whose parts never come would pass.
 
 const lib = await import(new URL('watch3d-browser.mjs', import.meta.url).href);
 
@@ -22,8 +25,14 @@ await lib.run(async () => {
     console.log(`page: ${url}`);
     await page.goto(url);
     const state = await page.waitForWatch();
+    const asked = new URL(url).searchParams, way = asked.get('wrist') === '0' && ['exploded', 'movement', 'table'].includes(asked.get('parts')) ? asked.get('parts') : null;
+    let apart = null;
+    if (state.ready && way) for (const from = Date.now(); Date.now() - from < lib.envNumber('PARTS', 30) * 1000 && apart !== way; await lib.sleep(100)) {
+      apart = await page.evaluate(`document.querySelector('#dialStage .apart')?.dataset.way || null`);
+    }
     if (state.ready) await page.frames(3, Number(seconds) * 1000);
     const reasons = await lib.verdict(page, state);
+    if (way) { console.log(`taken apart (${way}): ${apart === way ? 'yes' : 'no'}`); if (apart !== way) reasons.push(`the address asks for parts=${way}, and the watch is not shown so`); }
     if (process.env.REPORT === '1') {
       const report = await page.evaluate(`(() => { const h = window[${JSON.stringify(lib.HANDLE)}]; return h && h.report ? JSON.stringify(h.report, null, 1) : null; })()`).catch(() => null);
       console.log(report ? `report from window.${lib.HANDLE}.report:\n${report}` : `report: this page has no window.${lib.HANDLE}.report`);

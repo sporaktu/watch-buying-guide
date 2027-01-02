@@ -111,6 +111,7 @@ line as they leave the case (`dip` in `kit/apart.js`).
 
 ## Checks
 
+- `node tools/watch3d-entries.mjs`: that the published site has the parts' file. The file is called `apart.js`, in the watch's folder or its family's; under another name the build would leave it out, and everything would still work in `site/` itself. To see the site as it is published: `node tools/build.mjs --out <dir> --version test`, and serve that folder.
 - `node tools/apart-check.mjs`: plain node, a few seconds, on every pull request. The parts are the maker's list line by line, every shape is closed, no two stand in
   one another by more than 0.05 mm, the rotor weight turns free, and each part is there once in each layout with nothing over it. `--list` prints the list against the parts.
 - `node tools/apart-page-check.mjs <site-url> [<dir for pictures>] [watch=<id>] [button]`: the page, with a real mouse and a finger, on the Resolute III unless another watch is named, and that the watch put together again looks as it did before. With `button` at the end, only the button: on a desktop,

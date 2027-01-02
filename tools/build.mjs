@@ -20,6 +20,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
 import { fetchRates } from './fetch-rates.mjs';
+import { OWN_MODULE, askedFor, entriesOf } from './watch3d-entries.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 let SITE = path.join(ROOT, 'site');
@@ -374,44 +375,8 @@ async function main() {
   // keep their paths; shared kit/three/family modules are deduplicated into hashed chunks in watch3d/kit/c-<hash>.js.
   // Keeping chunks in watch3d/kit/ preserves relative import.meta.url lookups (./kept-worker.js, ./work-worker.js,
   // ./brush-maps.js, ./wrist-ahead.js, ./wrist-latte.js, ./wrist-woman.js, ../../assets/compare-<hash>.css).
-  const watchIds = readdirSync(path.join(SITE, 'watch3d', 'watches')).sort();
-  const watch3dEntries = {
-    'flat': path.join(SITE, 'watch3d', 'flat.js'),
-    'kit/load': path.join(SITE, 'watch3d', 'kit', 'load.js'),
-    'kit/stage': path.join(SITE, 'watch3d', 'kit', 'stage.js'),
-    'kit/compare': path.join(SITE, 'watch3d', 'kit', 'compare.js'),
-    'kit/sharp': path.join(SITE, 'watch3d', 'kit', 'sharp.js'),
-    'kit/apart-page': path.join(SITE, 'watch3d', 'kit', 'apart-page.js'),
-    'kit/baked': path.join(SITE, 'watch3d', 'kit', 'baked.js'),
-    'kit/wrist': path.join(SITE, 'watch3d', 'kit', 'wrist.js'),
-    'kit/wrist-shirt': path.join(SITE, 'watch3d', 'kit', 'wrist-shirt.js'),
-    'kit/wrist-woman': path.join(SITE, 'watch3d', 'kit', 'wrist-woman.js'),
-    'kit/wrist-latte': path.join(SITE, 'watch3d', 'kit', 'wrist-latte.js'),
-    'kit/wrist-ahead': path.join(SITE, 'watch3d', 'kit', 'wrist-ahead.js'),
-    'kit/brush-maps': path.join(SITE, 'watch3d', 'kit', 'brush-maps.js'),
-    'kit/kept-worker': path.join(SITE, 'watch3d', 'kit', 'kept-worker.js'),
-    'kit/work-worker': path.join(SITE, 'watch3d', 'kit', 'work-worker.js'),
-  };
-  // The modules that a watch's or a family's own files name for a worker: moduleAt('./x.js', import.meta.url).
-  const OWN_MODULE = /moduleAt\(\s*(['"])\.\/([^'"]+)\.js\1\s*,\s*import\.meta\.url\s*\)/g;
-  for (const top of ['watches', 'families']) for (const file of walkFiles(path.join(SITE, 'watch3d', top))) {
-    if (!file.endsWith('.js')) continue;
-    for (const [, , name] of readFileSync(file, 'utf8').matchAll(OWN_MODULE)) {
-      const own = path.join(path.dirname(file), `${name}.js`);
-      watch3dEntries[posix(path.relative(path.join(SITE, 'watch3d'), own)).slice(0, -3)] = own;
-    }
-  }
-  // Discover every wrist-drape-*.js dynamically (loaded by template string in wrist-shirt.js).
-  for (const file of readdirSync(path.join(SITE, 'watch3d', 'kit')).sort()) {
-    if (/^wrist-drape-.+\.js$/.test(file)) {
-      watch3dEntries[`kit/${file.slice(0, -3)}`] = path.join(SITE, 'watch3d', 'kit', file);
-    }
-  }
-  for (const id of watchIds) {
-    watch3dEntries[`watches/${id}/index`] = path.join(SITE, 'watch3d', 'watches', id, 'index.js');
-    // Its parts, where it can be taken apart: brought by kit/load.js's join(), only when they are asked for.
-    if (existsSync(path.join(SITE, 'watch3d', 'watches', id, 'apart.js'))) watch3dEntries[`watches/${id}/apart`] = path.join(SITE, 'watch3d', 'watches', id, 'apart.js');
-  }
+  // The list is tools/watch3d-entries.mjs, which the pull request's checks hold against what the site's code asks for.
+  const watch3dEntries = entriesOf(SITE);
 
   const prints = stamped ? computePrints() : {};
   const compareCssRel = cssMap['watch3d/compare.css'], apartCssRel = cssMap['watch3d/apart.css'];
@@ -491,6 +456,9 @@ async function main() {
       writeFileSync(file, `${s}\n//v=${version}\n`);
     }
   }
+
+  // What the code asks kit/load.js for by its address is found by no import, so nothing above sees it when it is missing: the site would be up, and answer 404 for it.
+  for (const { name, by } of askedFor(SITE)) if (!existsSync(path.join(watch3dOutDir, `${name}.js`))) throw new Error(`watch3d/${name}.js is asked for in ${by}, missing from dist/`);
 
   // Write watch3d/files.json for sw.js cross-deploy caching (same hash rule as tools/stamp.mjs).
   if (stamped) {
