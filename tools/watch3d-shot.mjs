@@ -37,10 +37,14 @@
 // The console and the rest are printed on a failure too.
 // Chromium is started inside its profile with TMPDIR=., as tools/watch3d-browser.mjs does: it stops with "Socket
 // path too long" when the temporary folder's path is long.
+// One check's browser at a time has the graphics card (one-browser.mjs): this waits for the others, up to WATCH3D_WAIT
+// seconds, before <seconds> begin to count, unless the flags ask for SwiftShader. However it ends, also when it is
+// killed, its Chromium is ended and the profile removed.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { CARD, guarded, takeCard } from './one-browser.mjs';
 
 const USAGE = 'usage: watch3d-shot.mjs [--no-report] [--allow-warnings] <png> <json> <site-url> <seconds> <page-url> <chrome> [chrome flags...]';
 const argv = process.argv.slice(2);
@@ -64,12 +68,18 @@ if (!chrome || !(+secs > 0) || (scale && !(+scale[1] > 0))) {
 
 const out = { url, ok: false, problem: null, renderer: null, timeZone: null, clock: null, viewport: null, canvas: null, clip: null, report: null,
   console: [], pageErrors: [], failedRequests: [] };
-const profile = mkdtempSync(join(tmpdir(), 'watch3d-shot-'));
+const keep = () => { try { writeFileSync(jsonOut, JSON.stringify(out, null, 2) + '\n'); } catch (e) { console.error(`cannot write ${jsonOut}: ${e.message}`); } };
+if (!flags.some(f => /swiftshader/i.test(f))) {
+  try { await takeCard('watch3d-shot.mjs'); } catch (e) {
+    out.problem = e.message; rmSync(png, { force: true }); keep(); console.log(`  problem: ${out.problem}`); process.exit(1);
+  }
+}
+const profile = mkdtempSync(join(tmpdir(), `${CARD}-`));
 // Started inside its profile with TMPDIR=., so the socket Chromium makes in its temporary folder has a short path
 // whatever TMPDIR is (it stops with "Socket path too long" otherwise), and all it writes is in the profile.
 const browser = spawn(chrome, ['--headless=new', '--no-sandbox', '--hide-scrollbars', '--no-first-run',
   '--no-default-browser-check', `--user-data-dir=${profile}`, '--remote-debugging-port=0', ...flags, 'about:blank'],
-{ stdio: 'ignore', cwd: profile, env: { ...process.env, TMPDIR: '.' } });
+{ stdio: 'ignore', cwd: profile, env: { ...process.env, TMPDIR: '.' }, detached: true });
 let ws = null, ended = false;
 browser.on('error', (e) => { clearTimeout(deadline); fail(`cannot start ${chrome}: ${e.message}`); });
 browser.on('exit', (code, sig) => { if (!ended) { clearTimeout(deadline); fail(`Chromium closed before the picture was taken (${sig || 'exit ' + code})`); } });
@@ -93,10 +103,9 @@ function finish(code) {
   if (ended) return;
   ended = true;
   try { if (ws) ws.close(); } catch (e) { /* closing anyway */ }
-  try { browser.kill('SIGKILL'); } catch (e) { /* gone already */ }
-  try { writeFileSync(jsonOut, JSON.stringify(out, null, 2) + '\n'); } catch (e) { console.error(`cannot write ${jsonOut}: ${e.message}`); }
-  // Chromium may still be writing to its profile for a moment after the kill.
-  setTimeout(() => { try { rmSync(profile, { recursive: true, force: true }); } catch (e) { /* tmp */ } process.exit(code); }, 300);
+  keep();
+  kept.end();      // the browser is gone and its profile removed when this returns
+  process.exit(code);
 }
 const fail = (problem) => {
   if (ended) return;
@@ -107,6 +116,7 @@ const fail = (problem) => {
 };
 const deadline = setTimeout(() => fail(`Chromium did not finish within ${secs} seconds and was stopped`), secs * 1000);
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { clearTimeout(deadline); fail(`stopped by ${sig}`); });
+const kept = guarded(browser, profile);      // after the line above, so that a stop is written to <json> first
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 try {

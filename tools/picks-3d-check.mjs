@@ -16,6 +16,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { takeCard } from './one-browser.mjs';
 import { readPng } from './watch3d-browser.mjs';
 
 const TOOLS = path.dirname(fileURLToPath(import.meta.url));
@@ -449,7 +450,8 @@ async function part(name) {
   } finally { await browser.close(); }
 }
 for (const p of parts) {
-  try { await part(p); } catch (err) { ok(false, `${p}: stopped`, String(err && err.stack || err).split('\n').slice(0, 4).join(' ')); }
+  const free = await takeCard('picks-3d-check.mjs');
+  try { await part(p); } catch (err) { ok(false, `${p}: stopped`, String(err && err.stack || err).split('\n').slice(0, 4).join(' ')); } finally { free(); }
 }
 if (shots) writeFileSync(path.join(shots, `measures-${parts.join('-')}.json`), JSON.stringify(measures, null, 1));
 server.close();

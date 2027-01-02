@@ -109,6 +109,7 @@ case "${WATCH3D_RENDERER:-gpu}" in
   *) echo "WATCH3D_RENDERER must be gpu or software, not ${WATCH3D_RENDERER}" >&2; exit 2 ;;
 esac
 limit=90   # seconds of wall-clock time for one Chromium run
+turn=${WATCH3D_WAIT:-600}; turn=${turn%%.*}   # seconds it may wait before that for another check's browser to close (tools/one-browser.mjs)
 zone=Asia/Tokyo day=2026-11-26   # see "Date and zone" above
 PREVIEW_CAM="28,9,172,0,0,-7"   # slight three-quarter preview angle (az,el,dist,x,y,z), read by tools/embeds.mjs
 
@@ -119,7 +120,7 @@ bad=0
 shoot() {   # shoot <name> <url>
   local v=$1 url=$2 code=0
   rm -f "$out/$v.png" "$out/$v.json"   # a picture left from an earlier run must not pass for this one
-  TZ=$zone timeout -k 5 $((limit + 10)) node "$here/watch3d-shot.mjs" "${noreport[@]}" "$out/$v.png" "$out/$v.json" "$base" "$limit" "$url" \
+  TZ=$zone timeout -k 5 $((limit + turn + 10)) node "$here/watch3d-shot.mjs" "${noreport[@]}" "$out/$v.png" "$out/$v.json" "$base" "$limit" "$url" \
     "$chrome" "${render[@]}" --window-size=1440,900 --force-device-scale-factor="$scale" >"$out/$v.txt" || code=$?
   local label
   label=$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d.get("label") or d.get("problem") or "")' "$out/$v.json" 2>/dev/null || true)
