@@ -61,6 +61,11 @@ slate dial with green numerals. The Roman and the diamond dials do not, hands in
 saved copies of Rolex's own pages and from two authorized dealers' pages read on 22 December 2026. 166 were read for the version itself.
 48 take the figure of a version that costs the same (same metal, bezel, bracelet and kind of dial), and their note says so.
 
+## Taken apart
+
+By the 41's own file (`../../families/datejust/apart.js`): the same calibre, with this case, dial and bracelet. What the notes of the 41 say of its parts holds here. The place of the spring bars and the
+length of the crown tube follow the size of the case. All 214 versions come apart.
+
 ## Known faults
 
 - The Oyster's first link leaves the lugs about 7 degrees steeper than on Rolex's side view: laid flatter, the end link's top steps.

@@ -172,7 +172,13 @@ towards 6, and from the stage's own cameras the bottom of the bracelet sat behin
 
 ## Not done
 - The clasp does not open and the T-fit adjustment does not slide.
-- The movement is not modelled: the back is closed.
+- The movement is only in the views of the watch taken apart (`../../../../docs/watch3d-apart.md`): the back is closed.
+- The works that move the day, and the numbers of the parts: no source was found.
+
+## Taken apart
+The MT5633 follows a photographed strip-down of its sister, the MT5652, and Tudor's picture of the MT5633's back. 71 parts in 89 pieces, 243,440 triangles; the watch's own are 22 more. The balance, the
+rotor's ball bearing, the slanted cuts and the engraving were set beside Tudor's picture at close range. The height of the rotor is an estimate, set so that it clears the
+inside of the case back, another estimate. All ten versions come apart.
 
 ## Measures
 - Started 18:25 EST on 2026-12-21, first submitted at about 20:08 EST; review round 1 the same evening.
