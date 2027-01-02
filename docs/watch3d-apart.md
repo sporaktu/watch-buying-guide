@@ -93,10 +93,23 @@ known size, comes out at 30.5 mm across the plate's rim, within 2 percent. Thirt
 any photograph, and so drawn from what they must do: the undersides of most bridges, and the teeth of some pinions. Nor were a bore and a thread of the case, the underside of the hands, or a
 Datejust 41's own case-back seal; the case's inside follows photographs of 36 mm watches. The rotor's underside and its own gear follow one frame of a film: 54 teeth, good to one tooth.
 
+## When the parts are slow or do not come
+
+The watch stays as it is, and can be turned, until its parts are there. The page tells the reader what it is waiting for (`sendParts` and the functions after it in `site/watch3d.js`):
+
+- At once: the small loading dial with "Loading the parts", on phones too.
+- After 12 s, if files are still waited for: "The parts are slow to arrive." over the watch, with **Try again**, which asks at once for every file that has not come. If the files are there and the
+  parts are only being made, no button is shown, since it would do nothing; the dial then says "Still loading the parts".
+- When they are refused: "The parts did not load.", with the same button. The second time it is **Reload the page**, because a browser can keep a file's failure as long as the page is open.
+- Whole watch, the wrist or another watch ends the waiting.
+
+Without the button the page goes on asking by itself (`site/watch3d/kit/load.js`): a request that has had no answer is given up once nothing at all has arrived for 20 s, and made again, five times in all.
+
 ## Checks
 
 - `node tools/watch3d-entries.mjs`: that the published site has the parts' file. The file is called `apart.js`, in the watch's folder or its family's; under another name the build would leave it out, and everything would still work in `site/` itself. To see the site as it is published: `node tools/build.mjs --out <dir> --version test`, and serve that folder.
+- `node tools/load-check.mjs`: how the files are asked for when the server is silent or refuses. Plain node, a second, on every pull request.
 - `node tools/apart-check.mjs`: plain node, a few seconds, on every pull request. The parts are the maker's list line by line, every shape is closed, no two stand in
   one another by more than 0.05 mm, the rotor weight turns free, and each part is there once in each layout with nothing over it. `--list` prints the list against the parts.
 - `node tools/apart-page-check.mjs <site-url> [<dir for pictures>] [watch=<id>] [button]`: the page, with a real mouse and a finger, on the Resolute III unless another watch is named, and that the watch put together again looks as it did before. With `button` at the end, only the button: on a desktop,
-  two phones upright and one lying down, in full screen, from the wrist, on a watch without parts, and when the parts do not arrive.
+  two phones upright and one lying down, in full screen, from the wrist, on a watch without parts, and when the parts are refused or never answered.

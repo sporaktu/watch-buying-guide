@@ -17,8 +17,8 @@ const mine = here.searchParams.get('v');   // none in a local preview
 const IMPORTS = /\b(?:from|import)\s*(['"])(\.\.?\/[^'"]+\.js(?:\?[^'"]*)?)\1/g;
 const LATER = /\bimport\(\s*(['"])(\.\.?\/[^'"]+\.js(?:\?[^'"]*)?)\1\s*\)/g;   // a watch's own files; the kit's wait until they are wanted
 const known = new Map();   // address -> the addresses it imports, as a promise
-const SILENT = 20000;      // ms. A request that has no answer is given up and made again once nothing at all has arrived for so long, and longer with each try:
-                           // the worker asks for 12 s by itself before it passes on a 404 (site/sw.js), and on a slow line files arrive one after another
+const SILENT = [20000, 30000];   // ms, the first time and after. A request without an answer is given up and made again once nothing at all has arrived for so long.
+                           // Not sooner: the worker asks for 12 s by itself before it passes on a 404 (site/sw.js), and on a slow line files arrive one after another
 const open = new Set(), asleep = new Set();   // the requests without an answer, and the waits before the next ones
 let heard = 0;             // when something last arrived
 const pause = ms => new Promise(done => { const wake = () => { clearTimeout(timer); asleep.delete(wake); done(); }, timer = setTimeout(wake, ms); asleep.add(wake); });
@@ -29,7 +29,7 @@ export function hurry() { for (const stop of [...open]) stop.abort(); for (const
 /** One request and the text it brings. A browser waits for ever for a server that takes a request and then says nothing. */
 async function ask(url, how, n = 0) {
   const stop = new AbortController(), since = performance.now();
-  const clock = setInterval(() => { if (performance.now() - Math.max(heard, since) > SILENT * (n + 1)) stop.abort(); }, 1000);
+  const clock = setInterval(() => { if (performance.now() - Math.max(heard, since) > SILENT[n ? 1 : 0]) stop.abort(); }, 1000);
   open.add(stop);
   try {
     const r = await fetch(url, { ...how, signal: stop.signal }); heard = performance.now();

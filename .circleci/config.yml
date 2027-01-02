@@ -129,6 +129,9 @@ commands:
           name: Check that every file the 3D code asks for by name is published
           command: node tools/watch3d-entries.mjs
       - run:
+          name: Check how the 3D files are asked for when the server is silent or refuses
+          command: node tools/load-check.mjs
+      - run:
           name: Check the watches that come apart against the maker's list
           command: node tools/apart-check.mjs
       - save_cache:
