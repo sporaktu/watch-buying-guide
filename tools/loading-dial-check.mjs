@@ -11,6 +11,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { takeCard } from './one-browser.mjs';
 
 const TOOLS = path.dirname(fileURLToPath(import.meta.url)), PARTS = ['desktop', 'tablet', 'phone', 'webkit'];
 const args = process.argv.slice(2), parts = [];
@@ -314,9 +315,10 @@ async function common(name, browser, options) {
 
 const SIZES = { desktop: { viewport: { width: 1440, height: 900 } }, tablet: { viewport: { width: 820, height: 1180 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true } };
 for (const p of parts) {
+  const free = await takeCard('loading-dial-check.mjs');
   const browser = p === 'webkit' ? await webkit.launch({ headless: true, ...(process.env.WK ? { executablePath: process.env.WK } : {}) })
     : await chromium.launch({ headless: true, executablePath: process.env.CHROME || '/usr/bin/chromium', args: ['--headless=new', '--enable-gpu'] });
-  try { await common(p === 'webkit' ? 'webkit iPhone 15' : p, browser, p === 'webkit' ? devices['iPhone 15'] : SIZES[p]); } catch (err) { ok(false, `${p}: stopped`, String(err && err.stack || err).split('\n').slice(0, 5).join(' ')); } finally { await browser.close(); }
+  try { await common(p === 'webkit' ? 'webkit iPhone 15' : p, browser, p === 'webkit' ? devices['iPhone 15'] : SIZES[p]); } catch (err) { ok(false, `${p}: stopped`, String(err && err.stack || err).split('\n').slice(0, 5).join(' ')); } finally { await browser.close(); free(); }
 }
 server.close();
 console.log(`${checks - failed} of ${checks} checks pass`);

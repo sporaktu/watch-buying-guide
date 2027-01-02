@@ -9,6 +9,7 @@
 //   CHROME            path of the browser, when it is not on PATH.
 //   HANDLE            name of the page's own debug handle on window (default __nav, which only the lab page has).
 //   TIMEOUT           seconds to wait for the watch (default 60).
+//   WATCH3D_WAIT      seconds to wait while another check has its browser on the graphics card (default 600; 0 refuses at once).
 //   W, H, SCALE       window size in CSS pixels and the device scale (defaults differ per tool).
 //
 // A page counts as showing the watch in one of two ways:
@@ -17,10 +18,11 @@
 //                     (the site page; this is the test tools/watch3d-shots.sh makes).
 
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import { CARD, guarded, takeCard } from './one-browser.mjs';
 
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 export const HANDLE = process.env.HANDLE || '__nav';
@@ -169,23 +171,23 @@ const FRESH = `(() => {
 export const TOUR_SEEN = `try { localStorage.setItem('wbm-tour-seen', '1'); } catch { /* blocked: such a page needs tour=0 */ }`;
 
 /**
- * Starts the browser, opens one page of the given size and hands it to `body`. The browser is closed and its
- * profile removed whatever happens. Returns what `body` returns. Every page is told that the wrist view's first-visit tour
+ * Starts the browser, opens one page of the given size and hands it to `body`. Only one check at a time has a browser on the
+ * graphics card: a second one waits for the first. The browser is closed and its profile removed whatever happens, also when
+ * the check is stopped or killed (one-browser.mjs). Returns what `body` returns. Every page is told that the wrist view's first-visit tour
  * (site/js/tour.js) was seen, so that no check or picture meets it; `tour: true` leaves it as a new visitor has it.
  */
 export async function withPage({ width = 1400, height = 900, scale = 1, tour = false }, body) {
-  const render = renderMode();
-  const profile = mkdtempSync(path.join(os.tmpdir(), 'watch3d-check-'));
+  const render = renderMode(), chrome = findChrome();
+  const free = render.mode === 'software' ? () => {} : await takeCard(path.basename(process.argv[1] || 'a check'));
+  const profile = mkdtempSync(path.join(os.tmpdir(), `${CARD}-`));
   // Chromium puts a socket in its temporary folder and stops with "Socket path too long" when that folder's path is
   // longer than about 60 characters. Starting it inside the profile with TMPDIR=. keeps the socket path short
   // whatever TMPDIR is, and keeps everything it writes inside the one folder removed at the end.
-  const child = spawn(findChrome(), [
+  const child = spawn(chrome, [
     '--headless=new', '--no-sandbox', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check',
     '--remote-debugging-port=0', `--user-data-dir=${profile}`, `--window-size=${width},${height}`, ...render.flags, 'about:blank',
-  ], { stdio: ['ignore', 'ignore', 'pipe'], cwd: profile, env: { ...process.env, TMPDIR: '.' } });
-  const kill = () => { try { child.kill('SIGKILL'); } catch { /* already gone */ } };
-  const gone = new Promise((resolve) => child.on('exit', resolve));
-  process.on('exit', kill);
+  ], { stdio: ['ignore', 'ignore', 'pipe'], cwd: profile, env: { ...process.env, TMPDIR: '.' }, detached: true });
+  const browser = guarded(child, profile), gone = new Promise((resolve) => { child.on('exit', resolve); child.on('error', resolve); });
   let socket;
   try {
     socket = new WebSocket(await devtoolsAddress(child));
@@ -317,10 +319,8 @@ export async function withPage({ width = 1400, height = 900, scale = 1, tour = f
       try { socket.send(JSON.stringify({ id: 0, method: 'Browser.close' })); } catch { /* closing anyway */ }
     }
     await Promise.race([gone, sleep(5000)]);
-    kill();
-    await Promise.race([gone, sleep(2000)]);
-    process.off('exit', kill);
-    rmSync(profile, { recursive: true, force: true, maxRetries: 3 });
+    browser.end();
+    free();
   }
 }
 

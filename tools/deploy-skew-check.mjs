@@ -29,6 +29,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CARD, guarded, takeCard } from './one-browser.mjs';
 import { renderMode, run, sleep, UsageError } from './watch3d-browser.mjs';
 
 const TOOLS = path.dirname(fileURLToPath(import.meta.url));
@@ -131,12 +132,13 @@ function startProxy(port, routeFn) {
 
 async function withBrowser(body) {
   const render = renderMode();
-  const profile = mkdtempSync(path.join(os.tmpdir(), 'deploy-skew-chr-'));
-  const child = spawn(findChrome(), [
+  const chrome = findChrome(), free = render.mode === 'software' ? () => {} : await takeCard('deploy-skew-check.mjs');
+  const profile = mkdtempSync(path.join(os.tmpdir(), `${CARD}-`));
+  const child = spawn(chrome, [
     '--headless=new', '--no-sandbox', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check',
     '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--window-size=1400,900', ...render.flags, 'about:blank',
-  ], { stdio: ['ignore', 'ignore', 'pipe'], cwd: profile, env: { ...process.env, TMPDIR: '.' } });
-  const gone = new Promise((r) => child.on('exit', r));
+  ], { stdio: ['ignore', 'ignore', 'pipe'], cwd: profile, env: { ...process.env, TMPDIR: '.' }, detached: true });
+  const browser = guarded(child, profile), gone = new Promise((r) => child.on('exit', r));
   let ws;
   try {
     const wsUrl = await new Promise((resolve, reject) => {
@@ -201,8 +203,7 @@ async function withBrowser(body) {
       try { ws.send(JSON.stringify({ id: 0, method: 'Browser.close' })); } catch { /* closing */ }
     }
     await Promise.race([gone, sleep(4000)]);
-    try { child.kill('SIGKILL'); } catch { /* already gone */ }
-    rmSync(profile, { recursive: true, force: true, maxRetries: 3 });
+    browser.end(); free();
   }
 }
 

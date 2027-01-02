@@ -27,6 +27,7 @@ import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { takeCard } from './one-browser.mjs';
 
 const TOOLS = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(TOOLS, '..');
@@ -445,6 +446,7 @@ async function main() {
       subSrv.cfg.redirectTo = rootBaseUrl;
       rootSrv.cfg.sendAcao = true;
 
+      const free = await takeCard('address-move-check.mjs');
       const browser = await launchBrowser(pw, engineName);
       const results = [];
       try {
@@ -563,7 +565,7 @@ async function main() {
       } catch (err) {
         fail(`${engineName} browser/SW proof failed: ${err.message}`);
       } finally {
-        await browser.close();
+        await browser.close(); free();
       }
       summary.steps.browsers[engineName] = { passed: results.length, total: redirectSamples.length, results };
       record(`4-${engineName}`, `${results.length}/${redirectSamples.length} HTTP 301 forwarding cases ok; upgraded sw.js self-retirement without CORS=${summary.steps.swRetirement[engineName]?.ok}`);
