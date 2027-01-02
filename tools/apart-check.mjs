@@ -37,6 +37,20 @@ const LISTS = {
       ['35', 1], ['36', 1], ['37', 1], ['38', 1], ['39', 1], ['40', 1], ['41', 1], ['42', 1], ['43', 1], ['44', 1], ['45', 1], ['46', 1], ['47', 1], ['100', 2], ['101', 7], ['102', 1], ['103', 1], ['104', 1], ['105', 2], ['106', 1], ['107', 1]],
     without: {}, touch: { '3+4': 0.1, '2+4': 0.1, '2+3': 0.1 }, weight: '31-1', bearing: ['31-2', '106'],
   },
+  // Rolex publishes no list of parts: these are the ones photographs of two strip-downs show, with the screws counted there
+  'datejust-41-126300': {
+    calibre: '3235',
+    lines: [['3230-201', 1], ['3230-204', 1], ['3230-205', 1], ['3230-250', 1], ['3235-0915', 1], ['3235-100', 1], ['3235-105', 1], ['3235-110', 1], ['3235-120', 1], ['3235-125', 1], ['3235-140', 1], ['3235-210', 1],
+      ['3235-220', 1], ['3235-230', 1], ['3235-2557', 1], ['3235-260', 1], ['3235-305', 1], ['3235-310', 1], ['3235-311', 1], ['3235-330', 1], ['3235-340', 1], ['3235-360', 1], ['3235-410', 1], ['3235-421', 1],
+      ['3235-432', 1], ['3235-450', 1], ['3235-540', 2], ['3235-570', 1], ['3235-614', 1], ['3235-95019', 1], ['auto-large', 1], ['auto-lower-bridge', 1], ['auto-small-gold', 1], ['balance-stop', 1],
+      ['barrel-arbor', 1], ['barrel-cover', 1], ['black-pinion', 1], ['bridge-nut', 1], ['calendar-plate', 1], ['cannon-pinion', 1], ['click-arm', 1], ['click-plate', 1], ['cross-cam', 1], ['date-driver', 1],
+      ['date-hook-spring', 1], ['date-lever', 1], ['date-plate-upper', 1], ['date-spring-long', 1], ['date-spring-plate', 1], ['hairspring', 1], ['hour-wheel', 1], ['keyless-cover', 1], ['pallet-bridge', 1],
+      ['ring-gear', 1], ['rotor-nut', 1], ['screw-auto-lower', 3], ['screw-auto-upper', 2], ['screw-balance', 2], ['screw-barrel', 3], ['screw-calendar', 5], ['screw-centre', 2], ['screw-click', 2],
+      ['screw-crown', 1], ['screw-date-large', 2], ['screw-date-small', 2], ['screw-datewheel', 1], ['screw-jumper', 1], ['screw-keyless', 2], ['screw-pallet', 2], ['screw-ratchet', 1], ['screw-train', 3],
+      ['setting-idler', 1], ['small-gold', 1], ['star-black', 1], ['star-click', 1], ['star-grey', 1], ['winding-idler', 1], ['yellow-holed', 1], ['yoke', 1]],
+    without: {}, touch: { '3230-201+3230-204': 0.1, '3230-201+3230-205': 0.1 }, weight: '3235-570', bearing: ['rotor-nut'],
+    drives: ['auto-small-gold', 3.2],      // the wheel the rotor's own teeth are in mesh with, out to their tips, mm
+  },
 };
 
 const faults = [], bad = (t) => faults.push(t), { makeRenderer } = await import('./bake/node-page.mjs');
@@ -114,6 +128,7 @@ for (const [id, L] of Object.entries(LISTS)) {
   const api = await built.apart.make((p) => import(path.join(W, 'kit', p)), async () => {}), camera = new T.PerspectiveCamera(); camera.position.set(0, 0, 150); built.apart.show(true);
   for (const i of api.items) if (!i.name) bad(`${id}: a part has no name`);
   if (new Set(api.items.map((i) => i.n || i.name)).size !== api.items.length) bad(`${id}: two parts have the same number or name`);
+  for (const i of api.items) if (!/^Shape (from|estimated)/.test(i.sure || '') || /undefined/.test(i.sure)) bad(`${id}: the card of ${i.n || i.name} does not say how sure its shape is`);
   const ofCalibre = api.items.filter((i) => i.calibre), count = L.lines.reduce((s, [, k]) => s + k, 0);
   if (ofCalibre.length !== L.lines.length || ofCalibre.reduce((s, i) => s + i.pieces.length, 0) !== count) bad(`${id}: the layouts have ${ofCalibre.length} parts of the calibre in ${ofCalibre.reduce((s, i) => s + i.pieces.length, 0)} pieces, not ${L.lines.length} in ${count}`);
   const pose = (way, amount = 1) => { api.setWay(way, true); api.setAmount(amount); if (way === 'table') api.lay(1.2); built.tick(S.moment(), 0, camera); return api.pieces.filter((p) => p.shown); };
@@ -136,8 +151,8 @@ for (const [id, L] of Object.entries(LISTS)) {
   // the weight, turned all the way round: the lowest it comes at each distance from the middle, over the highest of what is under it there
   pose('movement'); const low = new Float32Array(260).fill(Infinity), high = new Float32Array(260).fill(-Infinity), v = V(); let least = Infinity, where = 0;
   for (const i of ofCalibre) if (!L.bearing.includes(i.n)) for (const p of i.pieces) {
-    const turns = i.n === L.weight, put = (g, m) => { const P = g.getAttribute('position'), I = g.index, n = I ? I.count : P.count, q = [V(), V(), V()]; for (let k = 0; k < n; k += 3) { for (let c = 0; c < 3; c++) q[c].fromBufferAttribute(P, I ? I.getX(k + c) : k + c).applyMatrix4(m);
-      for (let a = 0; a <= 6; a++) for (let b = 0; a + b <= 6; b++) { v.copy(q[0]).multiplyScalar(1 - (a + b) / 6).addScaledVector(q[1], a / 6).addScaledVector(q[2], b / 6); const r = Math.min(259, Math.floor(Math.hypot(v.x, v.y) * 20)), h = -v.z; if (turns) low[r] = Math.min(low[r], h); else high[r] = Math.max(high[r], h); } } };
+    const turns = i.n === L.weight, from = L.drives?.[0] === i.n ? L.drives[1] * 20 : 0, put = (g, m) => { const P = g.getAttribute('position'), I = g.index, n = I ? I.count : P.count, q = [V(), V(), V()]; for (let k = 0; k < n; k += 3) { for (let c = 0; c < 3; c++) q[c].fromBufferAttribute(P, I ? I.getX(k + c) : k + c).applyMatrix4(m);
+      for (let a = 0; a <= 6; a++) for (let b = 0; a + b <= 6; b++) { v.copy(q[0]).multiplyScalar(1 - (a + b) / 6).addScaledVector(q[1], a / 6).addScaledVector(q[2], b / 6); const r = Math.min(259, Math.floor(Math.hypot(v.x, v.y) * 20)), h = -v.z; if (turns) low[r] = Math.min(low[r], h); else if (r >= from) high[r] = Math.max(high[r], h); } } };
     if (p.object) { p.object.updateWorldMatrix(true, true); p.object.traverse((o) => { if (o.isMesh) put(o.geometry, o.matrixWorld); }); } else for (const [g] of p.solids) put(g, p.at);
   }
   if (process.env.AIR) for (let r = +process.env.AIR * 20 - 12; r < +process.env.AIR * 20 + 16; r++) console.log((r / 20).toFixed(2), low[r].toFixed(2), high[r].toFixed(2));

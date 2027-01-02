@@ -2,12 +2,12 @@
 //
 // The movement's parts come from the calibre's own list (calibres/g101.js); its rotor weight is the watch's own (movement.js), with Farer's print.
 // The watch's parts are the meshes the watch is shown with, given the insides nobody sees while it is together. Those insides, the two gaskets, the
-// shanks of the four screws and the thickness of the glass are estimates (`estimate` below); all else is as the watch's own files have it.
+// shanks of the four screws and the thickness of the glass are estimates, and their cards say so (SURE below); all else is as the watch's own files have it.
 import * as THREE from '../../vendor/three.module.js';
 import { lathe, flatRing, planarUV, merge } from '../../kit/geo.js';
 import { makeFinishes, hairspring, beat } from '../../kit/finishes.js';
 import { itemsOf, makeApart, keep } from '../../kit/apart.js';
-import { V, X, like, parted, copyOf, boxOf, seal, strapItems, movementRig } from '../../kit/apart-watch.js';
+import { V, X, like, parted, copyOf, boxOf, seal, surely, strapItems, movementRig } from '../../kit/apart-watch.js';
 import { PARTS } from '../../calibres/g101.js';
 import { D } from './dims.js';
 import { STRAP, solveStrap } from './band.js';
@@ -21,7 +21,7 @@ const BACK = { 'case back gasket': 6, 'case back': 10, 'case back glass': 14.5, 
 const STEM = 18.5, CROWN = 25;
 const DIAL = { hole: 1.015, foot: 0.375, long: 1.9, at: [11.6, 3.78] };      // mm, radii: from the calibre's casing sheet
 
-export const estimate = ['rotor weight, its underside', 'dial', 'crystal gasket', 'case back gasket', 'case back screw', 'case back glass', 'case'];
+const PHOTO = 'Shape from photographs', SURE = { '25-2.1': `${PHOTO}, underside estimated`, dial: `${PHOTO}, back estimated`, case: `${PHOTO}, inside estimated`, 'case back glass': `${PHOTO}, thickness estimated`, 'case back screw': `${PHOTO}, length estimated`, 'crystal gasket': 'Shape estimated', 'case back gasket': 'Shape estimated' };
 
 // ------------------------------------------------------------------------------------------- the whole
 
@@ -146,7 +146,7 @@ export async function makeParts({ built, worn, M, watch, frozen, pause = async (
   for (const i of calibre) {
     if (i.n === '4') i.far = STEM; if (i.n === '3.2') { i.far = 9.5; i.late = true; } if (i.n === '3.1') { i.far = 8; i.late = true; }
   }
-  items.push(...calibre);
+  items.push(...calibre); surely(items, SURE);
 
   const rig = await movementRig({ watch, calibre, frame, seat: SEAT, number: '25-2.1', bearing: ['25-2.2', '26'], weight, turning, rest: REST, swing: { pull: 30, drag: 1.6, clear: 27 }, wall: { r: 14.6, h: D.movementH + 0.05 }, side: 'rotor-polished', pause });
 

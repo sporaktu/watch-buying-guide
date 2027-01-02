@@ -268,6 +268,8 @@ export default (size) => {
   // Links
 
   const bin = () => ({ brushed: [], side: [], inner: [], under: [], dark: [] });
+  /** A mark for the bracelet taken apart (apart.js): this only closes the joint to the next piece. */
+  const joint = (g) => { g.userData.joint = true; return g; };
 
   /** The bracelet's own side: one flat face in the light. The kit fans it out from one point, which creases what it mirrors. */
   function plain(side, G, open, edge) {
@@ -323,9 +325,9 @@ export default (size) => {
     }
     // A dark bar from pin to pin inside all five rows: it shuts the slits between the rows and the foot of the V.
     const w = halfWidth(s0 + P) - RIM;
-    out.dark.push(filler([[-0.15, FOOT - 0.06], [P + 0.15, FOOT - 0.06], [P + 0.15, FOOT + 0.06], [-0.15, FOOT + 0.06]], -w, w));
+    out.dark.push(joint(filler([[-0.15, FOOT - 0.06], [P + 0.15, FOOT - 0.06], [P + 0.15, FOOT + 0.06], [-0.15, FOOT + 0.06]], -w, w)));
     // Under the hairline between two outer links it runs on to the bracelet's edge, or light comes through there.
-    if (k % 2 === 0) { const y = P / 2, d = 0.5, e = halfWidth(s0 + y + d) - 0.05; out.dark.push(filler([[y - d, FOOT - 0.05], [y + d, FOOT - 0.05], [y + d, FOOT + 0.05], [y - d, FOOT + 0.05]], -e, e)); }
+    if (k % 2 === 0) { const y = P / 2, d = 0.5, e = halfWidth(s0 + y + d) - 0.05; out.dark.push(joint(filler([[y - d, FOOT - 0.05], [y + d, FOOT - 0.05], [y + d, FOOT + 0.05], [y - d, FOOT + 0.05]], -e, e))); }
     return out;
   }
 
@@ -379,8 +381,8 @@ export default (size) => {
       }
     });
     const p0 = firstPin(), w = JUB.widthLug / 2;
-    out.dark.push(filler(E.core, -D.lugGap / 2 - 0.02, D.lugGap / 2 + 0.02));       // across the slits to the lugs too
-    out.dark.push(filler([[19.6, 0.75], [p0[0], p0[1] + FOOT - 0.06], [p0[0] + 0.1, p0[1] + FOOT + 0.06], [19.6, 0.9]], -w + RIM, w - RIM));
+    out.dark.push(joint(filler(E.core, -D.lugGap / 2 - 0.02, D.lugGap / 2 + 0.02)));       // across the slits to the lugs too
+    out.dark.push(joint(filler([[19.6, 0.75], [p0[0], p0[1] + FOOT - 0.06], [p0[0] + 0.1, p0[1] + FOOT + 0.06], [19.6, 0.9]], -w + RIM, w - RIM)));
     return out;
   }
 
@@ -436,6 +438,18 @@ float room( vec3 d ) {
   // ---------------------------------------------------------------------------------------------------------------
 
   /** model: the version worn, for its metal. loop: another solved loop in place of solveJubilee()'s, for laying the bracelet over a picture. */
+  /** The bracelet piece by piece, from the case out, 12 o'clock half first: { half: 0 | 1, k: -1 for the end link, at: its place in the watch, made(): its shapes by finish, about its own pin, loose: it can be taken out to fit a wrist }.
+   *  A link of five rows is two of these, one behind the other on the same pins. */
+  function jubileePieces({ halves } = solveJubilee(), E = endProfiles()) {
+    return halves.flatMap((L, h) => {
+      const turn = new THREE.Matrix4().makeRotationZ(h * Math.PI);
+      return [{ half: h, k: -1, at: turn, made: () => endLink(E) }, ...L.heading.map((head, k) => ({
+        half: h, k, loose: k >= pinsOf(h) - 2 * LOOSE[h], made: () => segment(k, k % 2 === 1 && k >= pinsOf(h) - 2 * LOOSE[h]),
+        at: turn.clone().multiply(new THREE.Matrix4().makeTranslation(0, L.pins[k][0], L.pins[k][1])).multiply(new THREE.Matrix4().makeRotationX(head)),
+      }))];
+    });
+  }
+
   function buildJubilee({ M, F, renderer, report, model, loop = null } = {}) {
     const band = loop || solveJubilee(), { halves } = band, failures = [...(band.failures || [])];
     const E = endProfiles(), all = { brushed: [], side: [], 'inner 12': [], 'inner 6': [], under: [], dark: [] };
@@ -454,13 +468,7 @@ float room( vec3 d ) {
     });
     if (halfWidth(P / 2 - R) > D.lugGap / 2 + 0.3 || halfWidth(1.5 * P - R) > D.lugGap / 2 - 0.05) failures.push('the first link is too wide for the lugs');
 
-    halves.forEach((L, h) => {
-      const turn = new THREE.Matrix4().makeRotationZ(h * Math.PI);
-      const put = (made, m) => { for (const [key, list] of Object.entries(made)) for (const g of list) all[key === 'inner' ? `inner ${h ? 6 : 12}` : key].push(g.applyMatrix4(m)); };
-      put(endLink(E), turn);
-      L.heading.forEach((head, k) => put(segment(k, k % 2 === 1 && k >= pinsOf(h) - 2 * LOOSE[h]),
-        turn.clone().multiply(new THREE.Matrix4().makeTranslation(0, L.pins[k][0], L.pins[k][1])).multiply(new THREE.Matrix4().makeRotationX(head))));
-    });
+    for (const { half, at, made } of jubileePieces({ halves }, E)) for (const [key, list] of Object.entries(made())) for (const g of list) all[key === 'inner' ? `inner ${half ? 6 : 12}` : key].push(g.applyMatrix4(at));
 
     const made = [];
     let inner = [null, null], under = null;
@@ -499,10 +507,12 @@ float room( vec3 d ) {
       report.bracelet = { ...band.summary, failures, nearest: +near.toFixed(3), triangles, drawCalls: group.children.length };
       (report.warnings ||= []).push(...failures.map(f => `bracelet: ${f}`));
     }
-    return { group, dispose() { for (const x of made) x.dispose(); } };
+    /** For the watch taken apart (apart.js): the links in pieces, made anew, each shape with the material it wears here. */
+    const apart = () => jubileePieces(band, E).map(({ half, k, at, loose, made: shapes }) => ({ half, k, at, loose, shapes: Object.entries(shapes()).flatMap(([key, list]) => list.map((g) => [g, finishes[key === 'inner' ? `inner ${half ? 6 : 12}` : key][0]])) }));
+    return { group, apart, dispose() { for (const x of made) x.dispose(); } };
   }
 
   /** For the loop check (FILE=jubilee.js node tools/watch3d-loopcheck.mjs . datejust-41-126300): the written figures and the build by the kit's names. */
 
-  return { DEG, JUB, pinsOf, halfWidth, rowsAt, solveJubilee, pieceProfile, flat, filler, pinEnd, bar, jubileeOutlines, BANDS, copyOf, buildJubilee };
+  return { DEG, JUB, pinsOf, halfWidth, rowsAt, solveJubilee, pieceProfile, flat, filler, pinEnd, bar, jubileeOutlines, BANDS, copyOf, buildJubilee, jubileePieces };
 };

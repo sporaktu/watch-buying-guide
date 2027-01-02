@@ -143,6 +143,8 @@ export default (size) => {
   const bin = () => ({ brushed: [], top: [], side: [], dark: [] });
   /** Marks brushed metal of the centre row: its wrist side and the pins between its bars (buildBracelet, G). */
   const inCentre = (g) => { g.userData.centre = true; return g; };
+  /** Marks for the bracelet taken apart (apart.js): what only closes the joint to the next piece, and a side that is dark because the next row stands before it. */
+  const joint = (g) => { g.userData.joint = true; return g; }, inner = (g) => { g.userData.inner = true; return g; };
 
   /**
    * One bar of row i (0, 1, 2), its geometry put in `out` by finish. down: the direction [y, z] that is toward the wrist, for
@@ -166,8 +168,8 @@ export default (size) => {
         else if (centre && SOLID_ROW && seen != null) { const c = 0.12 + 0.83 * (1 - smooth((Math.abs(pos.getY(v) - seen) - 1.1) / 0.8)); col.setXYZ(v, c, c, c); }
         else if (seen != null) { const c = 0.42 + 1.3 * (1 - smooth((Math.abs(pos.getY(v) - seen) - 0.7) / 0.8)); col.setXYZ(v, c, c, c); }
       }
-      if (centre && SOLID_ROW && seen != null) { out.brushed.push(inCentre(side)); return; }   // the row's own metal shows in the V
-      (mine ? out.side : out.dark).push(side);
+      if (centre && SOLID_ROW && seen != null) { out.brushed.push(inner(inCentre(side))); return; }   // the row's own metal shows in the V
+      (mine ? out.side : out.dark).push(mine ? side : inner(side));
     });
     if (!open) return null;
     // The kit's own dome fans out from one point and creases the reflections on a side this long: this one follows the link's
@@ -261,8 +263,8 @@ export default (size) => {
     }
     // The pin in the open gap between the centre bars, and a dark sheet through its middle that shuts the slits beside it.
     const yo = P - R - GAP, yc = R + CENTRE_GAP, r0 = at(0), rm = at(P / 2), re = at(yo), strip = (a, b, h) => [[a, -h], [b, -h], [b, h], [a, h]];
-    for (const [y, z] of PINS) out.brushed.push(inCentre(rod(y, z, PIN_R, r0[1].x0 - BURY, r0[1].x1 + BURY, 0.9)));
-    out.dark.push(prism(strip(R - 0.4, yc + 0.4, 0.05), r0[1].x0 - BURY, r0[1].x1 + BURY));
+    for (const [y, z] of PINS) out.brushed.push(joint(inCentre(rod(y, z, PIN_R, r0[1].x0 - BURY, r0[1].x1 + BURY, 0.9))));
+    out.dark.push(joint(prism(strip(R - 0.4, yc + 0.4, 0.05), r0[1].x0 - BURY, r0[1].x1 + BURY)));
     // Fillers. A joint's gap is centred on its pin whatever the turn, so they are fixed shapes: a disc about the pin between
     // the rows, a web along the link between them, and a tongue across each outer gap into the next round.
     const disc = Array.from({ length: 24 }, (_, i) => { const a = 2 * Math.PI * i / 24; return [(R - 0.17) * Math.cos(a), (R - 0.17) * Math.sin(a)]; });
@@ -272,9 +274,9 @@ export default (size) => {
       lo.push([y, q.under(y) + inb]); hi.unshift([y, q.top(y) - inb]);
     }
     for (const sg of [-1, 1]) {
-      out.dark.push(prism(disc, sg * (r0[1].x1 - BURY), sg * (r0[2].x0 + BURY)));
+      out.dark.push(joint(prism(disc, sg * (r0[1].x1 - BURY), sg * (r0[2].x0 + BURY))));
       out.dark.push(prism([...lo, ...hi], sg * (rm[1].x1 - BURY), sg * (rm[2].x0 + BURY)));
-      out.dark.push(prism(strip(yo - 0.4, yo + GAP + 0.4, 0.2), sg * (re[1].x1 - BURY), sg * (re[2].x1 - RIM), true));
+      out.dark.push(joint(prism(strip(yo - 0.4, yo + GAP + 0.4, 0.2), sg * (re[1].x1 - BURY), sg * (re[2].x1 - RIM), true)));
     }
     return out;
   }
@@ -434,13 +436,27 @@ export default (size) => {
     for (const sg of [-1, 1]) {
       const a = sg * rows[1].x1, b = sg * rows[2].x0, c = sg * rows[2].x1;
       out.dark.push(prism(E.core, a - sg * BURY, b + sg * BURY));
-      out.dark.push(prism(E.core, c - sg * 0.05, sg * (D.lugGap / 2 + 0.02)));   // across the slit to the lug
-      out.dark.push(prism(E.tongue, a - sg * BURY, sg * (LINK_W0 / 2 - RIM), true));
+      out.dark.push(joint(prism(E.core, c - sg * 0.05, sg * (D.lugGap / 2 + 0.02))));   // across the slit to the lug
+      out.dark.push(joint(prism(E.tongue, a - sg * BURY, sg * (LINK_W0 / 2 - RIM), true)));
     }
     return out;
   }
 
   // ---------------------------------------------------------------------------------------------------------------
+
+  /** The side profiles of every link, half by half. */
+  const profilesOf = (halves, turn0s) => halves.map((L, h) => linkBends(L, turn0s[h], { follow: FOLLOW, design: DESIGN_TURN }).map(linkProfiles));
+  const firstTurns = (halves, E) => halves.map(L => L.heading[0] - Math.atan2(E.d0[1], E.d0[0]));
+  /** The bracelet piece by piece, from the case out, 12 o'clock half first: { half: 0 | 1, k: -1 for the end link, at: its place in the watch, made(): its shapes by finish, about its own pin, loose: it can be taken out to fit a wrist }. */
+  function braceletPieces({ halves } = solveBand(), E = endLinkProfiles(), profs = profilesOf(halves, firstTurns(halves, E))) {
+    return halves.flatMap((L, h) => {
+      const turn = new THREE.Matrix4().makeRotationZ(h * Math.PI);
+      return [{ half: h, k: -1, at: turn, made: () => endLinkGeometry(E) }, ...profs[h].map((q, k) => ({
+        half: h, k, loose: k >= FIRST_SCREW[h], made: () => linkGeometry(k, q, k < FIRST_SCREW[h] ? 0 : HEAD_SIDE),
+        at: turn.clone().multiply(new THREE.Matrix4().makeTranslation(0, L.pins[k][0], L.pins[k][1])).multiply(new THREE.Matrix4().makeRotationX(L.heading[k])),
+      }))];
+    });
+  }
 
   /** G: the metal of the centre row, on a watch that has its wrist side and pins in that metal too; left out, they are M's. */
   function buildBracelet({ M, G = M, F, report, model = null }) {
@@ -450,8 +466,7 @@ export default (size) => {
       report.bracelet = summary;
       if (!Array.isArray(report.warnings)) report.warnings = [];
     }
-    const E = endLinkProfiles(), turn0s = halves.map(L => L.heading[0] - Math.atan2(E.d0[1], E.d0[0]));
-    const profs = halves.map((L, h) => linkBends(L, turn0s[h], { follow: FOLLOW, design: DESIGN_TURN }).map(linkProfiles));
+    const E = endLinkProfiles(), turn0s = firstTurns(halves, E), profs = profilesOf(halves, turn0s);
 
     const bands = halves.map((L, h) => checkBand(L, {
       outer: [E.shoulder.poly, ...profs[h].map((q, k) => placeLink(L, k, q.outer))],
@@ -475,12 +490,10 @@ export default (size) => {
     const finishes = [['brushed', M?.brushedAO, 'brushed steel'], ['top', F?.linkTop, 'polished centre row'], ['side', F?.linkSide, 'polished sides and screws'], ['dark', darkMat, 'joint shadows']];
     if (G !== M) finishes.push(['centre', G.brushedAO, 'brushed centre row']);
     let tris = 0;
-    halves.forEach((L, h) => {
-      const all = G !== M ? { ...bin(), centre: [] } : bin(), turn = new THREE.Matrix4().makeRotationZ(h * Math.PI);
-      const put = (made, m) => { for (const key of Object.keys(made)) for (const g of made[key]) all[all.centre && g.userData.centre ? 'centre' : key].push(g.applyMatrix4(m)); };
-      put(endLinkGeometry(E), turn);
-      profs[h].forEach((q, k) => put(linkGeometry(k, q, k < FIRST_SCREW[h] ? 0 : HEAD_SIDE),
-        turn.clone().multiply(new THREE.Matrix4().makeTranslation(0, L.pins[k][0], L.pins[k][1])).multiply(new THREE.Matrix4().makeRotationX(L.heading[k]))));
+    const pieces = braceletPieces({ halves }, E, profs);
+    halves.forEach((_, h) => {
+      const all = G !== M ? { ...bin(), centre: [] } : bin();
+      for (const { half, at, made } of pieces) if (half === h) for (const [key, list] of Object.entries(made())) for (const g of list) all[all.centre && g.userData.centre ? 'centre' : key].push(g.applyMatrix4(at));
       for (const [key, mat, what] of finishes) {
         const mesh = new THREE.Mesh(merge(all[key]), mat);
         mesh.name = `bracelet, ${h ? 6 : 12} o'clock half: ${what}`;
@@ -496,8 +509,11 @@ export default (size) => {
       report.warnings.push(...failures.map(f => `bracelet: ${f}`));
     }
     bothSides(group, ...[12, 6].map((h) => `bracelet, ${h} o'clock half: polished sides and screws`));
-    return { group };
+    const wears = (half, key) => group.getObjectByName(`bracelet, ${half ? 6 : 12} o'clock half: ${finishes.find((f) => f[0] === key)[2]}`).material;
+    /** For the watch taken apart (apart.js): the links in pieces, made anew, each shape with the material it wears here. */
+    const apart = () => braceletPieces().map(({ half, k, at, loose, made }) => ({ half, k, at, loose, shapes: Object.entries(made()).flatMap(([key, list]) => list.map((g) => [g, wears(half, G !== M && g.userData.centre ? 'centre' : key)])) }));
+    return { group, apart };
   }
 
-  return { BRACELET, buildBracelet };
+  return { BRACELET, buildBracelet, braceletPieces };
 };

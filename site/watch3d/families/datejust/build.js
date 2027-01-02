@@ -94,10 +94,10 @@ const lensOn = (size) => async (unit, { M, F, group }) => {
   } catch (err) { unit.own.warnings.push(`lens: left out (${err && err.message ? err.message : err})`); }
 };
 
-/** The build() of a watch: size as sizeOf() makes it (its dims.js), models the versions it is sold in (its models.js). */
-export const datejust = (size, models) => {
+/** The build() of a watch: size as sizeOf() makes it (its dims.js), models the versions it is sold in (its models.js). apart: it can be taken apart (apart.js). */
+export const datejust = (size, models, { apart = false } = {}) => {
   const solid = models.some(isSolid), band = models.some((m) => m.bracelet === 'president') ? { ...UNITS.band, parts: (m) => BAND_28[m.bracelet] } : UNITS.band;
   return assemble(size, models, {
-    parts: solid ? PARTS.slice(2) : PARTS, units: solid ? { body: BODY, ...UNITS, band } : UNITS, finish, after: lensOn(size),
+    parts: solid ? PARTS.slice(2) : PARTS, units: solid ? { body: BODY, ...UNITS, band } : UNITS, finish, after: lensOn(size), apart: apart ? '../families/datejust/apart.js' : null,
   });
 };
