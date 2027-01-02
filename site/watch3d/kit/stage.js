@@ -7,7 +7,7 @@
 import * as THREE from '../vendor/three.module.js';
 import { OrbitControls } from '../vendor/OrbitControls.js';
 import { makeEnvironment, roomFor, askTheMap } from './env.js';
-import { bring, join } from './load.js';
+import { bring, hurry, join, unanswered } from './load.js';
 import { makeMaterials, prepareBrush } from './materials.js';
 import { makeNight } from './night.js';
 import { makeDisplay, GROUND, LIGHT } from './display.js';
@@ -2507,6 +2507,8 @@ export async function mount(container, options = {}) {
       /** Whether the watch showing comes with its parts, so that it can be taken apart. */
       get apart() { return !!(current && current.apart); },
       setParts,
+      /** The files still on their way: how many, and hurry() to ask for them again at once. */
+      files: { get waiting() { return unanswered(); }, hurry },
       takeApart: (amount, instant) => { if (taken) taken.take(amount, instant); },
       /** The movement behind a glass back, which is drawn a moment after the first picture (kit/later.js). whole: it is in the watch. ready: a promise,
        *  kept with true once it has been drawn (false: that watch went first); it comes while the loop runs. hurry(ms): gives it that much of each

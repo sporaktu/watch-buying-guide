@@ -17,10 +17,13 @@ const SURFACE = 0x34363a;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 const Cap = (s) => s[0].toUpperCase() + s.slice(1);
 
+let sheet = null;
+/** The look of the slider and the names, once. Without it they cannot be used, so it counts as one of the files: one that does not come is asked for again. */
 function styles() {
-  const href = new URL('../apart.css', import.meta.url).href; if (document.querySelector(`link[href="${href}"]`)) return Promise.resolve();
-  const link = el('link'); link.rel = 'stylesheet'; link.href = href;
-  return new Promise((done) => { link.onload = link.onerror = done; document.head.append(link); });
+  return sheet ||= new Promise((done, fail) => {
+    const link = el('link'), lost = () => { clearTimeout(timer); link.remove(); sheet = null; fail(new Error('apart.css did not arrive')); }, timer = setTimeout(lost, 20000);
+    link.rel = 'stylesheet'; link.href = new URL('../apart.css', import.meta.url).href; link.onload = () => { clearTimeout(timer); done(); }; link.onerror = lost; document.head.append(link);
+  });
 }
 
 export async function openParts(S) {
