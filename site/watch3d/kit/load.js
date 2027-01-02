@@ -17,7 +17,26 @@ const mine = here.searchParams.get('v');   // none in a local preview
 const IMPORTS = /\b(?:from|import)\s*(['"])(\.\.?\/[^'"]+\.js(?:\?[^'"]*)?)\1/g;
 const LATER = /\bimport\(\s*(['"])(\.\.?\/[^'"]+\.js(?:\?[^'"]*)?)\1\s*\)/g;   // a watch's own files; the kit's wait until they are wanted
 const known = new Map();   // address -> the addresses it imports, as a promise
-const pause = ms => new Promise(done => setTimeout(done, ms));
+const SILENT = [20000, 30000];   // ms, the first time and after. A request without an answer is given up and made again once nothing at all has arrived for so long.
+                           // Not sooner: the worker asks for 12 s by itself before it passes on a 404 (site/sw.js), and on a slow line files arrive one after another
+const open = new Set(), asleep = new Set();   // the requests without an answer, and the waits before the next ones
+let heard = 0;             // when something last arrived
+const pause = ms => new Promise(done => { const wake = () => { clearTimeout(timer); asleep.delete(wake); done(); }, timer = setTimeout(wake, ms); asleep.add(wake); });
+/** How many files are still being waited for. */
+export const unanswered = () => open.size + asleep.size;
+/** Gives up every request that has no answer, and makes it again at once: the reader has asked for it. */
+export function hurry() { for (const stop of [...open]) stop.abort(); for (const wake of [...asleep]) wake(); }
+/** One request and the text it brings. A browser waits for ever for a server that takes a request and then says nothing. */
+async function ask(url, how, n = 0) {
+  const stop = new AbortController(), since = performance.now();
+  const clock = setInterval(() => { if (performance.now() - Math.max(heard, since) > SILENT[n ? 1 : 0]) stop.abort(); }, 1000);
+  open.add(stop);
+  try {
+    const r = await fetch(url, { ...how, signal: stop.signal }); heard = performance.now();
+    const text = await r.text(); heard = performance.now();
+    return [r, text];
+  } catch (e) { throw stop.signal.aborted ? new Error('no answer') : e; } finally { clearInterval(clock); open.delete(stop); }
+}
 let bust = false;          // retries ask past the browser's HTTP cache (which can hold a 404 after a 307 redirect back to the single-slash URL)
 
 /** The version the site has now, past every cache; '' when it does not say. */
@@ -45,16 +64,16 @@ async function read(url) {
     // On outer retries (fresh() n >= 1), accept an already-cached good copy from an earlier try so a file that
     // already succeeded never regresses to 404 during a flip-flop rollout; only bypass cache on a bad answer.
     let r, text, err;
-    try { r = await fetch(url); text = await r.text(); err = bad(r, text); } catch (e) { err = fault(String(e && e.message || e), { stale: true }); }
+    try { [r, text] = await ask(url); err = bad(r, text); } catch (e) { err = fault(String(e && e.message || e), { stale: true }); }
     if (!err) return text;
-    try { r = await fetch(url, { cache: 'reload' }); text = await r.text(); } catch (e) { throw fault(String(e && e.message || e), { stale: true }); }
+    try { [r, text] = await ask(url, { cache: 'reload' }); } catch (e) { throw fault(String(e && e.message || e), { stale: true }); }
     err = bad(r, text);
     if (err) throw err;
     return text;
   }
   for (let n = 0; ; n++) {
     let r, text, err;
-    try { r = await fetch(url, n ? { cache: 'reload' } : undefined); text = await r.text(); } catch (e) {
+    try { [r, text] = await ask(url, n ? { cache: 'reload' } : undefined, n); } catch (e) {
       const why = String(e && e.message || e);
       if (n === FILE_WAITS.length) throw fault(why);
       told(`${file}: ${why}`);

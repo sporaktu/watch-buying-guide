@@ -12,7 +12,7 @@
 //   7. the stage says how the parts are shown, and counts the triangles of that view and no other;
 //   8. Take apart, the button on the foot line, opens each of the three and brings back the whole watch, as it was to the pixel: on a desktop, on a
 //      phone upright and lying down (44 px and nothing over it), in full screen and from the wrist. A watch without parts has no such button, another
-//      watch is whole, and when the parts do not arrive the page says so;
+//      watch is whole. When the parts are refused, or nothing answers, the page says so within 20 s (60 s when refused), and its button brings them;
 //   9. nothing is reported as an error.
 //
 //   node tools/apart-page-check.mjs http://127.0.0.1:8000/ [<dir for pictures>] [watch=<id>] [button]      (watch: the Resolute III unless said; button: 8 alone; settings: see tools/watch3d-browser.mjs)
@@ -178,10 +178,31 @@ await lib.run(async () => {
         await hit(`(b) => b.dataset.id === 'more'`); const o = await offers(); check(none && o && !/apart/i.test(o), `a watch without parts has no Take apart on a ${name}`, o); await shot(`button-none-${name}`);
       }
 
-      // the parts do not arrive
-      await size(1440, 900, false); await open(`wrist=0&${TIME}`); await page.send('Network.enable'); await page.send('Network.setBlockedURLs', { urls: ['*/apart-page.js*', `*/${CALIBRES[WATCH]}.js*`] }); const heard = page.messages.length;
-      await hit(LINE); await hit(words('Exploded')); check(await until(`[...document.querySelectorAll('#dialStage .dial-wait')].some((e) => /did not load/.test(e.textContent))`, 40000) && await said() === null && await way() === null, 'when the parts do not arrive the page says so, and the watch stays', await ev('location.search')); await settle(300); await shot('button-failed');
-      await page.send('Network.setBlockedURLs', { urls: [] }); page.messages.splice(heard);
+      // the parts do not arrive: refused, or asked for and never answered. The page says so, the watch stays, and the button brings them
+      const note = () => ev(`document.querySelector('#dialStage .parts-note')?.innerText.replace(/\\s+/g, ' ').trim() || ''`), again = (w) => `(b) => b.matches('.parts-note button') && b.textContent === ${JSON.stringify(w)}`, files = ['*/apart-page.js*', `*/${CALIBRES[WATCH]}.js*`];
+      const noted = (words, ms) => until(`/${words}/.test(document.querySelector('#dialStage .parts-note')?.textContent)`, ms), shows = (ms = 30000) => until(`document.querySelector('.apart')?.dataset.way === 'exploded'`, ms);
+      const dialled = () => ev(`(() => { const p = document.querySelector('#dialStage .ld-small p'); return p && p.offsetWidth ? p.textContent : ''; })()`);
+      let held = [], holding = false; page.on('Fetch.requestPaused', (p) => { if (holding) held.push(p.requestId); else page.send('Fetch.continueRequest', { requestId: p.requestId }).catch(() => {}); });
+      for (const [name, w, h, touch] of [['desktop', 1440, 900, false], ['phone', 390, 844, true]]) {
+        const heard = page.messages.length; await size(w, h, touch); await page.send('Network.enable');
+        await open(`wrist=0&${TIME}`); await page.send('Network.setBlockedURLs', { urls: files }); await hit(LINE); await hit(words('Exploded'));
+        check(/Loading the parts/.test(await dialled()), `${name}: while the parts are on their way the page says so`, await dialled());
+        check(await noted('did not load', 60000) && await said() === null && await way() === null, `${name}: when the parts are refused the page says so, and the watch stays`, `${await note()} ${await ev('location.search')}`);
+        const s = await seat(again('Try again')); check(!!s && s[3] >= 44, `${name}: with a button to try again`, JSON.stringify(s)); await shot(`parts-refused-${name}`);
+        await page.send('Network.setBlockedURLs', { urls: [] }); await hit(again('Try again')); check(await shows() && await said() === 'exploded' && !await note(), `${name}: and then they come`, await note());
+
+        await page.send('Network.setBypassServiceWorker', { bypass: true }); await page.send('Network.setCacheDisabled', { cacheDisabled: true }); await page.send('Fetch.enable', { patterns: files.map((urlPattern) => ({ urlPattern })) });      // else the worker or the cache answers
+        /** Exploded asked for while nothing answers: whether a request of its files is being held. */
+        const silent = async () => { holding = true; held = []; await open(`wrist=0&${TIME}`); await hit(LINE); await hit(words('Exploded')); for (let i = 0; i < 40 && !held.length; i++) await lib.sleep(100); return held.length > 0; };
+        let kept = await silent();
+        check(kept && await noted('slow to arrive', 20000) && await way() === null, `${name}: when nothing answers the page says that they are slow`, `${await note()}, ${held.length} held`); await shot(`parts-silent-${name}`);
+        holding = false; await hit(again('Try again')); check(await shows() && await until(`!document.querySelector('#dialStage .parts-note')`, 5000), `${name}: and the button asks for them again`, await note());
+        kept = await silent(); await lib.sleep(2500); const none = await way() === null; holding = false; const came = await shows(45000); check(kept && none && came && await until(`!document.querySelector('#dialStage .parts-note')`, 5000), `${name}: without it they are asked for again after a while`, `held ${kept}, nothing shown before ${none}, came ${came}, ${await note()}`);
+        kept = await silent(); const told = await noted('slow to arrive', 20000); await hit(LINE); await hit(words('Whole watch')); await settle(600);
+        check(kept && told && !await note() && !await dialled() && await said() === null, `${name}: Whole watch ends the waiting`, `${await note()} ${await dialled()}`);
+        await hit(LINE); await hit(words('Exploded')); await settle(600); const on = /Loading the parts/.test(await dialled()); await hit(main); check(on && await until(`document.documentElement.dataset.worn === 'yes'`, 30000) && !await note() && !/parts/.test(await dialled()), `${name}: and so does the wrist`, `${await note()} ${await dialled()}`);
+        holding = false; await page.send('Fetch.disable'); await page.send('Network.setBypassServiceWorker', { bypass: false }); await page.send('Network.setCacheDisabled', { cacheDisabled: false }); page.messages.splice(heard);
+      }
     }
 
     const bad = page.messages.filter((m) => m.kind !== 'warning'); check(!bad.length, 'no errors', bad.map((m) => m.text).join('; ').slice(0, 400));

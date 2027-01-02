@@ -160,7 +160,12 @@ html:has(.news[open]),html:has(.shot[open]),html:has(.lens[open]){overflow:hidde
 /* In a corner of the watch's place, while the watch can still be turned. */
 .ld-small{--d:64px;left:auto;top:auto;right:28px;bottom:20px;transform:none}
 .ld-small p{left:auto;right:calc(100% + 12px);top:50%;transform:translateY(-50%);font-size:15px}
-@media (max-width:599.98px),(max-height:499.98px){.ld-small{--d:56px;right:20px}.ld-small p{display:none}}
+@media (max-width:599.98px),(max-height:499.98px){.ld-small{--d:56px;right:20px}.dial-stage:not([data-parts]) .ld-small p{display:none}}
+/* Said over the watch when its parts are slow or do not come (watch3d.js, partsSay). */
+.parts-note{position:absolute;z-index:2;left:calc(var(--fx,0px) + var(--fw,100%)/2);top:calc(var(--fy,0px) + var(--fh,100%)/2);transform:translate(-50%,-50%);display:flex;align-items:center;gap:14px;max-width:calc(var(--fw,100%) - 24px);padding:4px 4px 4px 16px;border:1px solid var(--r-rule,var(--ink));background:var(--r-bg,var(--paper));color:var(--r-ink,var(--ink));font:500 15px/1.25 var(--font)}
+.parts-note p{margin:0}
+.parts-note button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:0;background:var(--r-ink,var(--ink));color:var(--r-bg,var(--paper));font:500 15px/1 var(--font);cursor:pointer}
+.parts-note :focus-visible{outline:2px solid currentColor;outline-offset:2px}
 /* With reduced motion nothing goes round: the sun and the moon take turns, slowly, in a dial that stands still. */
 .ld-calm .ld-second{display:none}
 .ld-calm .ld-window{background:var(--ld-night)}

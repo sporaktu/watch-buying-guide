@@ -309,33 +309,52 @@
   let partsAsked = null, partsTurn = 0, partsOn = false;   // partsOn: the stage is at it
   const readParts = q => { const p = q && q.get('parts'); partsAsked = q && q.get('wrist') === '0' && ['exploded', 'movement', 'table'].includes(p) ? p : null; };
   try { readParts(new URLSearchParams(location.search)); } catch (e) { /* an old browser */ }
+  const PARTS_LATE = 12000;   // ms until the page says that the parts are slow, if it is their files it waits for
+  let partsClock = 0, partsNote = null, partsTries = 0;
   /** Brings the watch showing to what was asked. Until its parts are here the watch stays, with the loading dial small beside it. */
   async function sendParts() {
     const h = handle, mine = ++partsTurn;
+    partsQuiet();
     if (!h.apart) partsAsked = null;
     const way = partsAsked;
     if (!partsOn && (h.parts ? h.parts.way : null) === way) return;
     partsOn = true; let done = false;
-    if (way && !h.parts) waiting('Taking it apart', 'page', true);
+    if (way && !h.parts) { waiting('Loading the parts', 'page', true); stage.dataset.parts = 'coming'; partsClock = setTimeout(partsLate, PARTS_LATE, mine); }
     try { done = await h.setParts(way); } catch (err) { console.warn('The watch could not be taken apart.', err); }
     if (mine !== partsTurn) return;
-    partsOn = false;
+    partsOn = false; partsQuiet();
     if (handle !== h || pending) return;   // another watch has the page's words now
     waiting('');
-    if (!done && way && partsAsked === way) { partsAsked = null; partsFailed(); }
+    if (done) partsTries = 0;
+    else if (way && partsAsked === way) { partsAsked = null; partsSay('The parts did not load.', way); }
     writeReport(); mark();
   }
-  /** Said where it can be seen too: the button is there to be pressed again. */
-  function partsFailed() {
-    const words = 'The parts did not load. Try Take apart again.', note = document.createElement('span');
-    note.className = 'dial-wait'; note.setAttribute('aria-hidden', 'true'); note.textContent = words;
-    note.style.left = 'calc(var(--fx, 0px) + var(--fw, 100%) / 2)'; note.style.top = 'calc(var(--fy, 0px) + var(--fh, 100%) / 2)'; stage.append(note);   // over the watch, wherever the page has put it
-    setTimeout(() => note.remove(), 6000); say(words);
+  /** Nothing is said of the parts any more. */
+  function partsQuiet() { clearTimeout(partsClock); delete stage.dataset.parts; if (partsNote) partsNote.remove(); partsNote = null; }
+  /** The reader has gone on to something else while the parts were on their way: they are not waited for. */
+  function partsLeft() { partsAsked = null; partsTries = 0; partsQuiet(); if (!partsOn) return; partsTurn++; partsOn = false; if (waitFor && waitFor.by === 'page' && !pending) waiting(''); }
+  /** They are slow. While they are being made, and not fetched, asking again would do nothing: it only says that it goes on. */
+  function partsLate(mine) {
+    if (mine !== partsTurn || !partsOn) return;
+    waiting('Still loading the parts', 'page', true);
+    if (handle && handle.files && handle.files.waiting) partsSay('The parts are slow to arrive.', partsAsked); else partsClock = setTimeout(partsLate, 1000, mine);
+  }
+  /** Said over the watch, with a button that asks again. A second time it loads the page again: a browser can keep a file's failure for as long as the page is open. */
+  function partsSay(words, way) {
+    if (partsNote) partsNote.remove();
+    const note = partsNote = document.createElement('div'), line = document.createElement('p'), again = document.createElement('button'), whole = partsTries > 0;
+    note.className = 'parts-note'; line.textContent = words; again.type = 'button'; again.textContent = whole ? 'Reload the page' : 'Try again'; note.append(line, again); stage.append(note); say(words);
+    again.addEventListener('click', () => {
+      act(); partsTries++; const coming = partsOn; partsAsked = way;
+      if (whole) { mark(); location.reload(); return; }
+      if (!coming) { mark(); sendParts(); return; }
+      partsQuiet(); waiting('Loading the parts', 'page', true); stage.dataset.parts = 'coming'; partsClock = setTimeout(partsLate, PARTS_LATE, partsTurn); handle.files.hurry();
+    });
   }
   /** Take apart, in the dark room's line. From the wrist the watch comes off it first. */
   function setParts(way) {
     if (!handle || pending || !handle.apart) return;
-    act(); partsAsked = way; mark(); sendParts();   // the address follows the choice at once; from the wrist, once the watch is off it
+    act(); partsAsked = way; partsTries = 0; mark(); sendParts();   // the address follows the choice at once; from the wrist, once the watch is off it
     say({ exploded: 'The watch is drawn apart along its axis. A slider puts it together.', movement: 'The movement by itself.', table: 'The parts on a table.' }[way] || 'The whole watch.');
   }
   if (lightAsked.classic) stage.classList.add('classic');   // for style.css: the page's own ground shows behind the watch
@@ -976,7 +995,7 @@
     straps(); opts();
     if (!wristAsked) view.value = 'hero';
     if (!inPop && typeof rotorAsked === 'number') rotorAsked = null;   // turned by hand: that watch's own
-    if (!inPop) partsAsked = null;
+    if (!inPop) partsLeft(); else partsQuiet();
     mark(true);
     handle.show(id, { model: refOf(id), strap }).then(async () => {
       if (mine !== ticket) return;   // overtaken by a later switch, or a failure
@@ -1048,7 +1067,7 @@
           if (!wristPinned && wristSeed) wristPinned = true;
           wristAsked = wristPinned && typeof wristAsked === 'number' && wristAsked > 1 ? wristAsked : true;
           wristStop = w.stop !== 'wearer' ? w.stop : null;
-          partsAsked = null;   // on the wrist it is whole
+          partsLeft();   // on the wrist it is whole
           wristLook = nonArmLook(w);
         }
         if (w.on !== was) { wasListed = null; unturn(); if (w.on) view.value = ''; else if (!view.value) view.value = 'hero'; }
