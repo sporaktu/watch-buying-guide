@@ -13,4 +13,4 @@ export const about = {
   options: { axes, models },
 };
 
-export const build = datejust(size, models);
+export const build = datejust(size, models, { apart: true });

@@ -48,7 +48,8 @@ export async function makeParts({ size, built, worn, model, M, F, watch, stand, 
   add('crystal gasket', 'case', 'front', FRONT['crystal gasket'], [{ at: at(), object: nylon }], {}, { inside: true });
   const upright = new THREE.Quaternion().setFromUnitVectors(X, V(0, 0, 1));
   add('crown', 'stem', 'stem', CROWN, [{ at: at(), object: copyOf(crown.group, watch, (o) => o.name === 'crown tube') }], { q: upright });
-  const pipe = lathe([[[1.05, 15.6], [1.35, 15.6], [1.35, 18.9]], [[1.35, 18.9], [2.3, 18.9], [2.3, 19.2]], [[2.3, 19.2], [1.75, 19.2]], thread(1.75, 19.2, 21.4, 1), [[1.75, 21.4], [1.05, 21.4]], [[1.05, 21.4], [1.05, 15.6]]], { segs: 72 }); pipe.rotateY(Math.PI / 2); pipe.translate(0, 0, D.crownZ);
+  const o = D.crownX0 - 20.03, [x0, x1, x2] = [18.9 + o, 19.2 + o, 21.4 + o];      // the tube ends in the crown, whatever the case is across
+  const pipe = lathe([[[1.05, 15.6], [1.35, 15.6], [1.35, x0]], [[1.35, x0], [2.3, x0], [2.3, x1]], [[2.3, x1], [1.75, x1]], thread(1.75, x1, x2, 1), [[1.75, x2], [1.05, x2]], [[1.05, x2], [1.05, 15.6]]], { segs: 72 }); pipe.rotateY(Math.PI / 2); pipe.translate(0, 0, D.crownZ);
   add('crown tube', 'stem', 'stem', TUBE, [{ at: at(), object: group(mesh(pipe, steel, 'crown tube')) }], { q: upright });
   await pause();
 
@@ -93,16 +94,17 @@ export async function makeParts({ size, built, worn, model, M, F, watch, stand, 
   }
   const [A, B] = five ? ['outer links', 'centre links'] : ['bracelet link', 'bracelet link, removable'];
   add('end link', 'strap', 'still', 0, ends); add(A, 'strap', 'still', 0, fixed); add(B, 'strap', 'still', 0, loose);
-  const { at: setAt, shapes } = clasp.apart(), y6 = placeOf(halves[1].find((l) => l.k === 0).at).y - OUT; let z = low6 - 6;
-  for (const [name, key, out] of [['clasp cover', 'cover', -8], ['clasp blade', 'outer blade', 0], ['clasp blade, inner', 'inner blade', 7], ['Easylink', 'Easylink', 15.5]]) {
+  const { at: setAt, shapes } = clasp.apart(), y6 = placeOf(halves[1].find((l) => l.k === 0).at).y - OUT; let z = low6 - 6, free = -Infinity;      // free: where the piece before ends, outward
+  for (const [name, key, least] of [['clasp cover', 'cover', -8], ['clasp blade', 'outer blade', 0], ['clasp blade, inner', 'inner blade', 7], ['Easylink', 'Easylink', 15.5]]) {
     const mine = shapes.filter(([g]) => g.userData.piece === key); if (!mine.length) continue;
     const made = pieceOf(mine, sideSteel), box = new THREE.Box3(); for (const [g] of made) { g.computeBoundingBox(); box.union(g.boundingBox); }
+    const out = key === 'Easylink' ? Math.max(least, free + 1.5 + box.max.z) : least; free = out - box.min.z;
     add(name, 'strap', 'still', 0, [{ at: setAt, solids: made, away: { p: V(0, y6 + out, z + box.min.y), q: down(1), on: V(0, -ON, 0) } }]);
     await pause();
   }
   for (const [g] of shapes) if (!g.userData.piece) g.dispose();
   const half = D.lugGap / 2 - 0.15, bar = lathe([[[0, -half - 0.9], [0.36, -half - 0.9], [0.4, -half - 0.86], [0.4, -half]], [[0.4, -half], [0.75, -half], [0.75, -half + 0.7], [0.62, -half + 0.7]], [[0.62, -half + 0.7], [0.62, half - 0.7]], [[0.62, half - 0.7], [0.75, half - 0.7], [0.75, half], [0.4, half]], [[0.4, half], [0.4, half + 0.86], [0.36, half + 0.9], [0, half + 0.9]]], { segs: 24 }); bar.rotateY(Math.PI / 2);
-  const BAR = [20.1, 1.9], turnedSteel = metal(0xc4c6ca, 0.28, 'spring bar');
+  const BAR = [D.lugTipY - 3.6, 1.9], turnedSteel = metal(0xc4c6ca, 0.28, 'spring bar');
   add('spring bar', 'strap', 'still', 0, [1, -1].map((s) => ({ at: at().setPosition(0, s * BAR[0], BAR[1]), object: group(mesh(bar, turnedSteel, 'spring bar')), away: { p: V(0, s * (BAR[0] + 4), BAR[1]), q: new THREE.Quaternion(), on: V(0, s * ON, 0) } })));
   await pause();
 

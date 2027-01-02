@@ -51,6 +51,7 @@ const LISTS = {
     without: {}, touch: { '3230-201+3230-204': 0.1, '3230-201+3230-205': 0.1 }, weight: '3235-570', bearing: ['rotor-nut'],
     drives: ['auto-small-gold', 3.2],      // the wheel the rotor's own teeth are in mesh with, out to their tips, mm
   },
+  'datejust-36-126233': 'datejust-41-126300',      // the same calibre, in the same way
   // Tudor publishes none either. Read on a strip-down of the MT5652, which has an hour hand of its own in place of the day: what only that one needs is left out, the day ring is put in
   'tudor-royal-gold': {
     calibre: 'mt5633',
@@ -113,7 +114,8 @@ function clash(a, b, up = 0) {      // up: how much higher b is than where its s
   return worst;
 }
 
-for (const [id, L] of Object.entries(LISTS)) {
+for (const [id, own] of Object.entries(LISTS)) {
+  const L = typeof own === 'string' ? LISTS[own] : own;
   const { PARTS } = await import(path.join(W, 'calibres', `${L.calibre}.js`)), mine = new Map(PARTS.map((p) => [p.n, p])), t0 = performance.now();
   // ---- 1. the maker's list
   if (mine.size !== PARTS.length) bad(`${id}: a number is there twice in ${L.calibre}.js`);
